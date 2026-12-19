@@ -78,16 +78,16 @@ class PlaybackService : Service() {
 
     private fun createChannel() {
         val channel = NotificationChannel(
-            CHANNEL_ID, "연결 유지", NotificationManager.IMPORTANCE_LOW
+            CHANNEL_ID, getString(R.string.svc_channel_name), NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "연결 중에 백그라운드에서도 소리가 끊기지 않도록 앱을 유지합니다"
+            description = getString(R.string.svc_channel_desc)
             setShowBadge(false)
         }
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
     private fun buildNotification(label: String): Notification {
-        val text = if (label.isEmpty()) "연결 중" else "$label 연결 중 · 백그라운드에서도 계속 재생합니다"
+        val text = if (label.isEmpty()) getString(R.string.svc_text_connected) else getString(R.string.svc_text_label, label)
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_midi)
             .setContentTitle("E-ray MIDI")

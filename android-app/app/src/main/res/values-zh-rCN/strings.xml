@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 공통 / Common -->
+    <string name="common_ok">确定</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_close">关闭</string>
+    <string name="common_save">保存</string>
+    <string name="common_delete">删除</string>
+    <string name="common_folder_count">%1$s  (%2$s)</string>
+
+    <!-- 메인 화면 / Main screen -->
+    <string name="main_lcd_fullscreen">LCD 全屏</string>
+    <string name="main_lcd_fullscreen_exit">退出 LCD 全屏</string>
+    <string name="main_lcd_idle">等待中…</string>
+    <string name="main_rom_checking">正在检查 ROM…</string>
+    <string name="main_gm_model_default">🎹 型号：SC-55mk2</string>
+    <string name="main_sf_none">未选择 SoundFont</string>
+    <string name="main_btn_sf_file">🎵 文件</string>
+    <string name="main_link_usb_serial">USB 串口</string>
+    <string name="main_link_midi_file">MIDI 文件</string>
+    <string name="main_btn_reset">🔄 重置</string>
+    <string name="main_btn_connect_start">▶ 开始连接</string>
+    <string name="main_btn_stop">⏹ 停止</string>
+    <string name="main_player_no_track">无曲目</string>
+    <string name="main_player_mode_all">⇒ 整个列表</string>
+    <string name="main_usb_connected">✅ USB MIDI 设备已连接</string>
+    <string name="main_usb_disconnected">⚠️ USB MIDI 设备已断开 — 等待重新连接</string>
+    <string name="main_device_reset">🔄 设备已重置</string>
+    <string name="main_usb_restarted">🔄 USB MIDI 连接已重新启动</string>
+    <string name="main_gm_model_btn">🎹 型号：%1$s ▾</string>
+    <string name="main_gm_model_busy">⚠️ 要更换型号，请先断开连接</string>
+    <string name="main_gm_model_title">选择 Gearmulator 型号</string>
+    <string name="main_gm_model_selected">已选择型号：%1$s</string>
+    <string name="main_sf_none_dir">未选择 SoundFont (%1$s)</string>
+    <string name="main_sf_missing_title">没有 SoundFont</string>
+    <string name="main_sf_missing_msg">请将 .sf2 文件放入以下文件夹：\n\n%1$s</string>
+    <string name="main_sf_pick_title">选择 SoundFont</string>
+    <string name="main_perm_title">需要文件访问权限</string>
+    <string name="main_perm_msg">读取 ROM/SoundFont 文件需要“所有文件访问”权限。</string>
+    <string name="main_perm_open_settings">打开设置</string>
+    <string name="main_perm_none">无权限 — 无法读取文件</string>
+    <string name="main_perm_denied_settings">权限被拒绝 — 请在设置中允许</string>
+    <string name="main_storage_denied">存储权限被拒绝</string>
+    <string name="main_ready">已就绪 — %1$s</string>
+    <string name="main_no_file_access">没有文件访问权限</string>
+    <string name="main_rom_gm_ok">✅ 已找到 %1$s ROM\n%2$s</string>
+    <string name="main_rom_gm_missing">⚠️ 缺少 %1$s ROM\n%2$s</string>
+    <string name="main_rom_mu_ok">✅ 已找到 MU2000 ROM\n%1$s</string>
+    <string name="main_rom_mu_missing">⚠️ 缺少 MU2000 ROM（需要 4 个程序/波形文件）\n%1$s</string>
+    <string name="main_rom_listing">正在获取 ROM 列表…</string>
+    <string name="main_rom_ok">✅ 已找到 ROM %1$s/%2$s 个\n%3$s</string>
+    <string name="main_rom_partial">⚠️ ROM %1$s/%2$s 个\n缺少：%3$s</string>
+    <string name="main_rom_help_title">ROM 文件说明</string>
+    <string name="main_usb_device_mode">🎹 USB MIDI 设备模式 — 请在 Windows 等电脑上将此手机选为 MIDI 输入设备</string>
+    <string name="main_sf_select_first">⚠️ 请先选择 SoundFont 文件</string>
+    <string name="main_usb_waiting">⚠️ 等待 USB 连接（请确认权限）</string>
+    <string name="main_stopped">⏹ 已停止</string>
+
+    <!-- MIDI 플레이어 패널 / Player panel -->
+    <string name="mp_playlist_already">📋 播放列表已应用</string>
+    <string name="mp_sc55_initializing">⏳ SC-55 正在初始化… 请稍后再按</string>
+    <string name="mp_no_files">⚠️ 没有可播放的 MIDI 文件 — 请用 📂 选择文件夹，或用 📋 添加曲目</string>
+    <string name="mp_playlist_ready">📋 播放列表已就绪：%1$s  (按 ▶ 播放)</string>
+    <string name="mp_playlist_empty">播放列表为空</string>
+    <string name="mp_no_midi_title">没有 MIDI 文件 — %1$s</string>
+    <string name="mp_no_mid_status">⚠️ 没有 .mid 文件：%1$s  (用 📂 选择其他文件夹)</string>
+    <string name="mp_folder_ready">🎵 已就绪 %1$s — %2$s  (按 ▶ 播放)</string>
+    <string name="mp_play_folder">▶ 播放整个文件夹</string>
+    <string name="mp_folder_empty">此文件夹中没有子文件夹或 MIDI 文件。</string>
+
+    <!-- 플레이리스트 / Playlist dialog -->
+    <string name="pl_apply">✔ 应用</string>
+    <string name="pl_empty_toast">播放列表为空</string>
+    <string name="pl_tool_add">➕ 添加曲目</string>
+    <string name="pl_tool_save">💾 保存</string>
+    <string name="pl_tool_load">📂 加载</string>
+    <string name="pl_tool_clear">🗑 清空</string>
+    <string name="pl_empty_view">播放列表为空\n\n点击 [➕ 添加曲目] 来添加 MIDI 文件</string>
+    <string name="pl_title">📋 播放列表 (%1$s)</string>
+    <string name="pl_clear_msg">要清空播放列表中的全部 %1$s 吗？\n(MIDI 文件不会被删除)</string>
+    <string name="pl_btn_clear">清空</string>
+    <string name="pl_nothing_to_save">没有可保存的曲目</string>
+    <string name="pl_name_hint">播放列表名称</string>
+    <string name="pl_save_title">保存播放列表</string>
+    <string name="pl_need_name">请输入名称</string>
+    <string name="pl_overwrite_msg">“%1$s”已存在。要覆盖吗？</string>
+    <string name="pl_overwrite">覆盖</string>
+    <string name="pl_saved">💾 已保存：%1$s (%2$s)</string>
+    <string name="pl_save_failed">⚠️ 保存失败：%1$s</string>
+    <string name="pl_none_saved_title">没有已保存的播放列表</string>
+    <string name="pl_none_saved_msg">用 [💾 保存] 创建的播放列表会显示在这里。\n\n%1$s\n\n(也可以将 .m3u8 文件放入此文件夹)</string>
+    <string name="pl_load_title">加载播放列表（长按可删除）</string>
+    <string name="pl_delete_msg">要删除播放列表文件“%1$s”吗？\n(列表中的 MIDI 文件不会被删除)</string>
+    <string name="pl_deleted">🗑 已删除：%1$s</string>
+    <string name="pl_delete_failed">⚠️ 删除失败</string>
+    <string name="pl_read_failed">⚠️ 读取失败：%1$s</string>
+    <string name="pl_nothing_loadable">⚠️ 没有可加载的曲目（已跳过 %1$s）</string>
+    <string name="pl_skipped_note">\n(已排除 %1$s 不存在的文件)</string>
+    <string name="pl_loaded">📂 已加载 %1$s%2$s</string>
+    <string name="pl_load_choose_msg">%1$s%2$s\n\n要如何处理当前播放列表（%3$s）？</string>
+    <string name="pl_replace">替换</string>
+    <string name="pl_append">追加到末尾</string>
+    <string name="pl_pick_select_all">全选此文件夹</string>
+    <string name="pl_pick_deselect_all">取消全选此文件夹</string>
+    <string name="pl_pick_add">添加 (%1$s)</string>
+    <string name="pl_pick_dup">该曲目已在播放列表中</string>
+    <string name="pl_pick_added">➕ 已添加 %1$s</string>
+
+    <!-- 알림 / Notification (PlaybackService) -->
+    <string name="svc_channel_name">保持连接</string>
+    <string name="svc_channel_desc">连接期间保持应用运行，使后台播放不会中断</string>
+    <string name="svc_text_connected">连接中</string>
+    <string name="svc_text_label">%1$s 连接中 · 后台继续播放</string>
+
+    <!-- 복수형 / Plurals -->
+    <plurals name="n_tracks">
+        <item quantity="other">%1$s 首</item>
+    </plurals>
+    <plurals name="n_lines">
+        <item quantity="other">%1$s 行</item>
+    </plurals>
+    <plurals name="n_files">
+        <item quantity="other">%1$s 个</item>
+    </plurals>
+</resources>

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 공통 / Common -->
+    <string name="common_ok">확인</string>
+    <string name="common_cancel">취소</string>
+    <string name="common_close">닫기</string>
+    <string name="common_save">저장</string>
+    <string name="common_delete">삭제</string>
+    <string name="common_folder_count">%1$s  (%2$s)</string>
+
+    <!-- 메인 화면 / Main screen -->
+    <string name="main_lcd_fullscreen">LCD 전체화면</string>
+    <string name="main_lcd_fullscreen_exit">LCD 전체화면 해제</string>
+    <string name="main_lcd_idle">대기 중…</string>
+    <string name="main_rom_checking">ROM 확인 중…</string>
+    <string name="main_gm_model_default">🎹 기종: SC-55mk2</string>
+    <string name="main_sf_none">선택된 사운드폰트 없음</string>
+    <string name="main_btn_sf_file">🎵 파일</string>
+    <string name="main_link_usb_serial">USB 시리얼</string>
+    <string name="main_link_midi_file">MIDI 파일</string>
+    <string name="main_btn_reset">🔄 초기화</string>
+    <string name="main_btn_connect_start">▶ 연결 시작</string>
+    <string name="main_btn_stop">⏹ 정지</string>
+    <string name="main_player_no_track">곡 없음</string>
+    <string name="main_player_mode_all">⇒ 목록 전체</string>
+    <string name="main_usb_connected">✅ USB MIDI 장치 연결됨</string>
+    <string name="main_usb_disconnected">⚠️ USB MIDI 장치 연결 끊김 — 재연결 대기 중</string>
+    <string name="main_device_reset">🔄 기기 초기화됨</string>
+    <string name="main_usb_restarted">🔄 USB MIDI 연결 재시작됨</string>
+    <string name="main_gm_model_btn">🎹 기종: %1$s ▾</string>
+    <string name="main_gm_model_busy">⚠️ 기종을 바꾸려면 먼저 연결을 끊어주세요</string>
+    <string name="main_gm_model_title">Gearmulator 기종 선택</string>
+    <string name="main_gm_model_selected">기종 선택: %1$s</string>
+    <string name="main_sf_none_dir">선택된 사운드폰트 없음 (%1$s)</string>
+    <string name="main_sf_missing_title">사운드폰트 없음</string>
+    <string name="main_sf_missing_msg">다음 폴더에 .sf2 파일을 넣어주세요:\n\n%1$s</string>
+    <string name="main_sf_pick_title">사운드폰트 선택</string>
+    <string name="main_perm_title">파일 접근 권한 필요</string>
+    <string name="main_perm_msg">ROM/사운드폰트 파일을 읽으려면 \"모든 파일 접근\" 권한이 필요합니다.</string>
+    <string name="main_perm_open_settings">설정 열기</string>
+    <string name="main_perm_none">권한 없음 — 파일을 읽을 수 없습니다</string>
+    <string name="main_perm_denied_settings">권한 거부됨 — 설정에서 허용해주세요</string>
+    <string name="main_storage_denied">저장소 권한 거부됨</string>
+    <string name="main_ready">준비됨 — %1$s</string>
+    <string name="main_no_file_access">파일 접근 권한 없음</string>
+    <string name="main_rom_gm_ok">✅ %1$s ROM 확인됨\n%2$s</string>
+    <string name="main_rom_gm_missing">⚠️ %1$s ROM 없음\n%2$s</string>
+    <string name="main_rom_mu_ok">✅ MU2000 ROM 확인됨\n%1$s</string>
+    <string name="main_rom_mu_missing">⚠️ MU2000 ROM 없음(프로그램/웨이브 4개 필요)\n%1$s</string>
+    <string name="main_rom_listing">ROM 목록 조회 중…</string>
+    <string name="main_rom_ok">✅ ROM %1$s/%2$s개 확인\n%3$s</string>
+    <string name="main_rom_partial">⚠️ ROM %1$s/%2$s개\n없음: %3$s</string>
+    <string name="main_rom_help_title">ROM 파일 안내</string>
+    <string name="main_usb_device_mode">🎹 USB MIDI기기 모드 — Windows 등 PC에서 이 폰을 MIDI 입력장치로 선택하세요</string>
+    <string name="main_sf_select_first">⚠️ 먼저 사운드폰트 파일을 선택하세요</string>
+    <string name="main_usb_waiting">⚠️ USB 연결 대기 중 (권한 확인)</string>
+    <string name="main_stopped">⏹ 정지됨</string>
+
+    <!-- MIDI 플레이어 패널 / Player panel -->
+    <string name="mp_playlist_already">📋 플레이리스트가 이미 적용되어 있습니다</string>
+    <string name="mp_sc55_initializing">⏳ SC-55 초기화 중… 잠시 후 다시 눌러주세요</string>
+    <string name="mp_no_files">⚠️ 재생할 MIDI 파일이 없습니다 — 📂로 폴더를 선택하거나 📋에 곡을 담으세요</string>
+    <string name="mp_playlist_ready">📋 플레이리스트 %1$s 준비됨  (▶ 로 재생)</string>
+    <string name="mp_playlist_empty">플레이리스트 비어 있음</string>
+    <string name="mp_no_midi_title">MIDI 파일 없음 — %1$s</string>
+    <string name="mp_no_mid_status">⚠️ .mid 파일이 없습니다: %1$s  (📂로 다른 폴더 선택)</string>
+    <string name="mp_folder_ready">🎵 %1$s 준비됨 — %2$s  (▶ 로 재생)</string>
+    <string name="mp_play_folder">▶ 이 폴더 전체 재생</string>
+    <string name="mp_folder_empty">이 폴더에는 하위 폴더나 MIDI 파일이 없습니다.</string>
+
+    <!-- 플레이리스트 / Playlist dialog -->
+    <string name="pl_apply">✔ 적용</string>
+    <string name="pl_empty_toast">플레이리스트가 비어 있습니다</string>
+    <string name="pl_tool_add">➕ 곡 추가</string>
+    <string name="pl_tool_save">💾 저장</string>
+    <string name="pl_tool_load">📂 불러오기</string>
+    <string name="pl_tool_clear">🗑 비우기</string>
+    <string name="pl_empty_view">플레이리스트가 비어 있습니다\n\n[➕ 곡 추가]로 MIDI 파일을 담아보세요</string>
+    <string name="pl_title">📋 플레이리스트 (%1$s)</string>
+    <string name="pl_clear_msg">플레이리스트의 %1$s을 모두 비울까요?\n(MIDI 파일은 삭제되지 않습니다)</string>
+    <string name="pl_btn_clear">비우기</string>
+    <string name="pl_nothing_to_save">저장할 곡이 없습니다</string>
+    <string name="pl_name_hint">플레이리스트 이름</string>
+    <string name="pl_save_title">플레이리스트 저장</string>
+    <string name="pl_need_name">이름을 입력하세요</string>
+    <string name="pl_overwrite_msg">\'%1$s\' 이(가) 이미 있습니다. 덮어쓸까요?</string>
+    <string name="pl_overwrite">덮어쓰기</string>
+    <string name="pl_saved">💾 저장됨: %1$s (%2$s)</string>
+    <string name="pl_save_failed">⚠️ 저장 실패: %1$s</string>
+    <string name="pl_none_saved_title">저장된 플레이리스트 없음</string>
+    <string name="pl_none_saved_msg">[💾 저장]으로 만든 플레이리스트가 여기에 나타납니다.\n\n%1$s\n\n(.m3u8 파일을 이 폴더에 넣어도 됩니다)</string>
+    <string name="pl_load_title">플레이리스트 불러오기 (길게 누르면 삭제)</string>
+    <string name="pl_delete_msg">\'%1$s\' 플레이리스트 파일을 삭제할까요?\n(안의 MIDI 파일은 삭제되지 않습니다)</string>
+    <string name="pl_deleted">🗑 삭제됨: %1$s</string>
+    <string name="pl_delete_failed">⚠️ 삭제 실패</string>
+    <string name="pl_read_failed">⚠️ 읽기 실패: %1$s</string>
+    <string name="pl_nothing_loadable">⚠️ 불러올 수 있는 곡이 없습니다 (%1$s 건너뜀)</string>
+    <string name="pl_skipped_note">\n(없는 파일 %1$s는 제외됨)</string>
+    <string name="pl_loaded">📂 %1$s 불러옴%2$s</string>
+    <string name="pl_load_choose_msg">%1$s%2$s\n\n현재 플레이리스트(%3$s)를 어떻게 할까요?</string>
+    <string name="pl_replace">바꾸기</string>
+    <string name="pl_append">뒤에 추가</string>
+    <string name="pl_pick_select_all">이 폴더 전체 선택</string>
+    <string name="pl_pick_deselect_all">이 폴더 선택 해제</string>
+    <string name="pl_pick_add">추가 (%1$s)</string>
+    <string name="pl_pick_dup">이미 플레이리스트에 있는 곡입니다</string>
+    <string name="pl_pick_added">➕ %1$s 추가됨</string>
+
+    <!-- 알림 / Notification (PlaybackService) -->
+    <string name="svc_channel_name">연결 유지</string>
+    <string name="svc_channel_desc">연결 중에 백그라운드에서도 소리가 끊기지 않도록 앱을 유지합니다</string>
+    <string name="svc_text_connected">연결 중</string>
+    <string name="svc_text_label">%1$s 연결 중 · 백그라운드에서도 계속 재생합니다</string>
+
+    <!-- 복수형 / Plurals -->
+    <plurals name="n_tracks">
+        <item quantity="other">%1$s곡</item>
+    </plurals>
+    <plurals name="n_lines">
+        <item quantity="other">%1$s줄</item>
+    </plurals>
+    <plurals name="n_files">
+        <item quantity="other">%1$s개</item>
+    </plurals>
+</resources>

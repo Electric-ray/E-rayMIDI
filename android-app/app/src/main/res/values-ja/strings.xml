@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 공통 / Common -->
+    <string name="common_ok">OK</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_close">閉じる</string>
+    <string name="common_save">保存</string>
+    <string name="common_delete">削除</string>
+    <string name="common_folder_count">%1$s  (%2$s)</string>
+
+    <!-- 메인 화면 / Main screen -->
+    <string name="main_lcd_fullscreen">LCD全画面</string>
+    <string name="main_lcd_fullscreen_exit">LCD全画面を解除</string>
+    <string name="main_lcd_idle">待機中…</string>
+    <string name="main_rom_checking">ROMを確認中…</string>
+    <string name="main_gm_model_default">🎹 モデル: SC-55mk2</string>
+    <string name="main_sf_none">SoundFontが選択されていません</string>
+    <string name="main_btn_sf_file">🎵 ファイル</string>
+    <string name="main_link_usb_serial">USBシリアル</string>
+    <string name="main_link_midi_file">MIDIファイル</string>
+    <string name="main_btn_reset">🔄 リセット</string>
+    <string name="main_btn_connect_start">▶ 接続開始</string>
+    <string name="main_btn_stop">⏹ 停止</string>
+    <string name="main_player_no_track">曲なし</string>
+    <string name="main_player_mode_all">⇒ リスト全体</string>
+    <string name="main_usb_connected">✅ USB MIDIデバイスを接続しました</string>
+    <string name="main_usb_disconnected">⚠️ USB MIDIデバイスが切断されました — 再接続待機中</string>
+    <string name="main_device_reset">🔄 デバイスをリセットしました</string>
+    <string name="main_usb_restarted">🔄 USB MIDI接続を再開しました</string>
+    <string name="main_gm_model_btn">🎹 モデル: %1$s ▾</string>
+    <string name="main_gm_model_busy">⚠️ モデルを変更するには、先に接続を切断してください</string>
+    <string name="main_gm_model_title">Gearmulatorのモデルを選択</string>
+    <string name="main_gm_model_selected">モデルを選択: %1$s</string>
+    <string name="main_sf_none_dir">SoundFontが選択されていません (%1$s)</string>
+    <string name="main_sf_missing_title">SoundFontがありません</string>
+    <string name="main_sf_missing_msg">.sf2ファイルを次のフォルダに入れてください:\n\n%1$s</string>
+    <string name="main_sf_pick_title">SoundFontを選択</string>
+    <string name="main_perm_title">ファイルへのアクセス権限が必要です</string>
+    <string name="main_perm_msg">ROM/SoundFontファイルを読み込むには「すべてのファイルへのアクセス」権限が必要です。</string>
+    <string name="main_perm_open_settings">設定を開く</string>
+    <string name="main_perm_none">権限がありません — ファイルを読み込めません</string>
+    <string name="main_perm_denied_settings">権限が拒否されました — 設定で許可してください</string>
+    <string name="main_storage_denied">ストレージ権限が拒否されました</string>
+    <string name="main_ready">準備完了 — %1$s</string>
+    <string name="main_no_file_access">ファイルへのアクセス権限がありません</string>
+    <string name="main_rom_gm_ok">✅ %1$s ROMを確認しました\n%2$s</string>
+    <string name="main_rom_gm_missing">⚠️ %1$s ROMが見つかりません\n%2$s</string>
+    <string name="main_rom_mu_ok">✅ MU2000 ROMを確認しました\n%1$s</string>
+    <string name="main_rom_mu_missing">⚠️ MU2000 ROMが見つかりません(プログラム/ウェーブ4個が必要)\n%1$s</string>
+    <string name="main_rom_listing">ROM一覧を取得中…</string>
+    <string name="main_rom_ok">✅ ROM %1$s/%2$s個を確認\n%3$s</string>
+    <string name="main_rom_partial">⚠️ ROM %1$s/%2$s個\n不足: %3$s</string>
+    <string name="main_rom_help_title">ROMファイルのご案内</string>
+    <string name="main_usb_device_mode">🎹 USB MIDIデバイスモード — WindowsなどのPCで、このスマートフォンをMIDI入力デバイスとして選択してください</string>
+    <string name="main_sf_select_first">⚠️ 先にSoundFontファイルを選択してください</string>
+    <string name="main_usb_waiting">⚠️ USB接続を待機中(権限を確認)</string>
+    <string name="main_stopped">⏹ 停止しました</string>
+
+    <!-- MIDI 플레이어 패널 / Player panel -->
+    <string name="mp_playlist_already">📋 プレイリストは既に適用されています</string>
+    <string name="mp_sc55_initializing">⏳ SC-55を初期化中… しばらくしてからもう一度押してください</string>
+    <string name="mp_no_files">⚠️ 再生するMIDIファイルがありません — 📂でフォルダを選ぶか、📋に曲を追加してください</string>
+    <string name="mp_playlist_ready">📋 プレイリスト %1$s 準備完了  (▶ で再生)</string>
+    <string name="mp_playlist_empty">プレイリストは空です</string>
+    <string name="mp_no_midi_title">MIDIファイルがありません — %1$s</string>
+    <string name="mp_no_mid_status">⚠️ .midファイルがありません: %1$s  (📂で別のフォルダを選択)</string>
+    <string name="mp_folder_ready">🎵 %1$s 準備完了 — %2$s  (▶ で再生)</string>
+    <string name="mp_play_folder">▶ このフォルダ全体を再生</string>
+    <string name="mp_folder_empty">このフォルダにはサブフォルダやMIDIファイルがありません。</string>
+
+    <!-- 플레이리스트 / Playlist dialog -->
+    <string name="pl_apply">✔ 適用</string>
+    <string name="pl_empty_toast">プレイリストは空です</string>
+    <string name="pl_tool_add">➕ 曲を追加</string>
+    <string name="pl_tool_save">💾 保存</string>
+    <string name="pl_tool_load">📂 読み込み</string>
+    <string name="pl_tool_clear">🗑 クリア</string>
+    <string name="pl_empty_view">プレイリストは空です\n\n[➕ 曲を追加]でMIDIファイルを追加しましょう</string>
+    <string name="pl_title">📋 プレイリスト (%1$s)</string>
+    <string name="pl_clear_msg">プレイリストの%1$sをすべて空にしますか？\n(MIDIファイルは削除されません)</string>
+    <string name="pl_btn_clear">クリア</string>
+    <string name="pl_nothing_to_save">保存する曲がありません</string>
+    <string name="pl_name_hint">プレイリスト名</string>
+    <string name="pl_save_title">プレイリストを保存</string>
+    <string name="pl_need_name">名前を入力してください</string>
+    <string name="pl_overwrite_msg">「%1$s」は既に存在します。上書きしますか？</string>
+    <string name="pl_overwrite">上書き</string>
+    <string name="pl_saved">💾 保存しました: %1$s (%2$s)</string>
+    <string name="pl_save_failed">⚠️ 保存に失敗しました: %1$s</string>
+    <string name="pl_none_saved_title">保存されたプレイリストはありません</string>
+    <string name="pl_none_saved_msg">[💾 保存]で作成したプレイリストがここに表示されます。\n\n%1$s\n\n(.m3u8ファイルをこのフォルダに入れても構いません)</string>
+    <string name="pl_load_title">プレイリストを読み込み (長押しで削除)</string>
+    <string name="pl_delete_msg">プレイリストファイル「%1$s」を削除しますか？\n(リスト内のMIDIファイルは削除されません)</string>
+    <string name="pl_deleted">🗑 削除しました: %1$s</string>
+    <string name="pl_delete_failed">⚠️ 削除に失敗しました</string>
+    <string name="pl_read_failed">⚠️ 読み込みに失敗しました: %1$s</string>
+    <string name="pl_nothing_loadable">⚠️ 読み込める曲がありません (%1$sをスキップ)</string>
+    <string name="pl_skipped_note">\n(見つからない%1$sは除外)</string>
+    <string name="pl_loaded">📂 %1$sを読み込みました%2$s</string>
+    <string name="pl_load_choose_msg">%1$s%2$s\n\n現在のプレイリスト(%3$s)をどうしますか？</string>
+    <string name="pl_replace">置き換え</string>
+    <string name="pl_append">末尾に追加</string>
+    <string name="pl_pick_select_all">このフォルダ内をすべて選択</string>
+    <string name="pl_pick_deselect_all">このフォルダの選択を解除</string>
+    <string name="pl_pick_add">追加 (%1$s)</string>
+    <string name="pl_pick_dup">この曲は既にプレイリストにあります</string>
+    <string name="pl_pick_added">➕ %1$sを追加しました</string>
+
+    <!-- 알림 / Notification (PlaybackService) -->
+    <string name="svc_channel_name">接続の維持</string>
+    <string name="svc_channel_desc">接続中、バックグラウンドでも音が途切れないようアプリを維持します</string>
+    <string name="svc_text_connected">接続中</string>
+    <string name="svc_text_label">%1$s 接続中 · バックグラウンドでも再生を続けます</string>
+
+    <!-- 복수형 / Plurals -->
+    <plurals name="n_tracks">
+        <item quantity="other">%1$s曲</item>
+    </plurals>
+    <plurals name="n_lines">
+        <item quantity="other">%1$s行</item>
+    </plurals>
+    <plurals name="n_files">
+        <item quantity="other">%1$s個</item>
+    </plurals>
+</resources>

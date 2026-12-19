@@ -52,6 +52,9 @@ class PlaylistDialog(
     private val store: PlaylistStore,
     private val host: PlaylistHost
 ) {
+    /** 곡 수 등 복수형 리소스(<plurals>)를 "N곡"/"N tracks" 문자열로 만든다. */
+    private fun plural(id: Int, n: Int): String = activity.resources.getQuantityString(id, n, n)
+
     companion object {
         private val TEXT = 0xFFE0E0FF.toInt()
         private val DIM = 0xFF8888AA.toInt()
@@ -189,8 +192,8 @@ class PlaylistDialog(
     }
 
     fun show() {
-        val sh = makeShell("닫기", "✔ 적용") {
-            if (store.items.isEmpty()) toast("플레이리스트가 비어 있습니다") else { host.applyPlaylist(); dismiss() }
+        val sh = makeShell(activity.getString(R.string.common_close), activity.getString(R.string.pl_apply)) {
+            if (store.items.isEmpty()) toast(activity.getString(R.string.pl_empty_toast)) else { host.applyPlaylist(); dismiss() }
         }
         shell = sh
 
@@ -201,10 +204,10 @@ class PlaylistDialog(
                 LinearLayout.LayoutParams(0, dp(34), 1f).apply { marginEnd = dp(4) }
             )
         }
-        tool("➕ 곡 추가") { Picker(host.pickerStartDir()).show() }
-        tool("💾 저장") { promptSave() }
-        tool("📂 불러오기") { showLoad() }
-        tool("🗑 비우기") { confirmClear() }
+        tool(activity.getString(R.string.pl_tool_add)) { Picker(host.pickerStartDir()).show() }
+        tool(activity.getString(R.string.pl_tool_save)) { promptSave() }
+        tool(activity.getString(R.string.pl_tool_load)) { showLoad() }
+        tool(activity.getString(R.string.pl_tool_clear)) { confirmClear() }
         sh.root.addView(toolbar, LinearLayout.LayoutParams(MATCH, WRAP).apply { bottomMargin = dp(6) })
 
         listView = ListView(activity).apply {
@@ -213,7 +216,7 @@ class PlaylistDialog(
             this.adapter = rowAdapter
         }
         val empty = TextView(activity).apply {
-            text = "플레이리스트가 비어 있습니다\n\n[➕ 곡 추가]로 MIDI 파일을 담아보세요"
+            text = activity.getString(R.string.pl_empty_view)
             setTextColor(DIM)
             textSize = 13f
             gravity = Gravity.CENTER
@@ -240,7 +243,7 @@ class PlaylistDialog(
     fun refresh() {
         val sh = shell ?: return
         if (!sh.dialog.isShowing) return
-        sh.title.text = "📋 플레이리스트 (${store.items.size}곡)"
+        sh.title.text = activity.getString(R.string.pl_title, plural(R.plurals.n_tracks, store.items.size))
         rowAdapter.notifyDataSetChanged()
     }
 
@@ -255,16 +258,16 @@ class PlaylistDialog(
         val n = store.items.size
         if (n == 0) return
         AlertDialog.Builder(activity)
-            .setMessage("플레이리스트의 ${n}곡을 모두 비울까요?\n(MIDI 파일은 삭제되지 않습니다)")
-            .setPositiveButton("비우기") { _, _ -> store.clear(); edited() }
-            .setNegativeButton("취소", null)
+            .setMessage(activity.getString(R.string.pl_clear_msg, plural(R.plurals.n_tracks, n)))
+            .setPositiveButton(activity.getString(R.string.pl_btn_clear)) { _, _ -> store.clear(); edited() }
+            .setNegativeButton(activity.getString(R.string.common_cancel), null)
             .show()
     }
 
     private fun promptSave() {
-        if (store.items.isEmpty()) { toast("저장할 곡이 없습니다"); return }
+        if (store.items.isEmpty()) { toast(activity.getString(R.string.pl_nothing_to_save)); return }
         val input = EditText(activity).apply {
-            hint = "플레이리스트 이름"
+            hint = activity.getString(R.string.pl_name_hint)
             setSingleLine()
             inputType = InputType.TYPE_CLASS_TEXT
         }
@@ -273,31 +276,31 @@ class PlaylistDialog(
             addView(input, FrameLayout.LayoutParams(MATCH, WRAP))
         }
         AlertDialog.Builder(activity)
-            .setTitle("플레이리스트 저장")
+            .setTitle(activity.getString(R.string.pl_save_title))
             .setView(holder)
-            .setPositiveButton("저장") { _, _ -> saveAs(input.text.toString()) }
-            .setNegativeButton("취소", null)
+            .setPositiveButton(activity.getString(R.string.common_save)) { _, _ -> saveAs(input.text.toString()) }
+            .setNegativeButton(activity.getString(R.string.common_cancel), null)
             .show()
     }
 
     private fun saveAs(raw: String) {
         val name = PlaylistStore.safeName(raw)
-        if (name == null) { toast("이름을 입력하세요"); return }
+        if (name == null) { toast(activity.getString(R.string.pl_need_name)); return }
         val f = File(host.saveDir(), "$name.m3u8")
         if (!f.exists()) { writeTo(f); return }
         AlertDialog.Builder(activity)
-            .setMessage("'${f.nameWithoutExtension}' 이(가) 이미 있습니다. 덮어쓸까요?")
-            .setPositiveButton("덮어쓰기") { _, _ -> writeTo(f) }
-            .setNegativeButton("취소", null)
+            .setMessage(activity.getString(R.string.pl_overwrite_msg, f.nameWithoutExtension))
+            .setPositiveButton(activity.getString(R.string.pl_overwrite)) { _, _ -> writeTo(f) }
+            .setNegativeButton(activity.getString(R.string.common_cancel), null)
             .show()
     }
 
     private fun writeTo(f: File) {
         try {
             PlaylistStore.writeM3u(f, store.items)
-            toast("💾 저장됨: ${f.nameWithoutExtension} (${store.items.size}곡)")
+            toast(activity.getString(R.string.pl_saved, f.nameWithoutExtension, plural(R.plurals.n_tracks, store.items.size)))
         } catch (e: Exception) {
-            toast("⚠️ 저장 실패: ${e.message ?: e.javaClass.simpleName}")
+            toast(activity.getString(R.string.pl_save_failed, e.message ?: e.javaClass.simpleName))
         }
     }
 
@@ -306,17 +309,17 @@ class PlaylistDialog(
         val saved = PlaylistStore.listSaved(dir)
         if (saved.isEmpty()) {
             AlertDialog.Builder(activity)
-                .setTitle("저장된 플레이리스트 없음")
-                .setMessage("[💾 저장]으로 만든 플레이리스트가 여기에 나타납니다.\n\n${dir.absolutePath}\n\n(.m3u8 파일을 이 폴더에 넣어도 됩니다)")
-                .setPositiveButton("확인", null)
+                .setTitle(activity.getString(R.string.pl_none_saved_title))
+                .setMessage(activity.getString(R.string.pl_none_saved_msg, dir.absolutePath))
+                .setPositiveButton(activity.getString(R.string.common_ok), null)
                 .show()
             return
         }
         val names = saved.map { "📄  ${it.nameWithoutExtension}" }.toTypedArray()
         val dlg = AlertDialog.Builder(activity)
-            .setTitle("플레이리스트 불러오기 (길게 누르면 삭제)")
+            .setTitle(activity.getString(R.string.pl_load_title))
             .setItems(names) { _, which -> confirmLoad(saved[which]) }
-            .setNegativeButton("닫기", null)
+            .setNegativeButton(activity.getString(R.string.common_close), null)
             .create()
         dlg.show()
         dlg.listView.setOnItemLongClickListener { _, _, pos, _ ->
@@ -327,13 +330,13 @@ class PlaylistDialog(
 
     private fun confirmDelete(f: File, listDialog: AlertDialog) {
         AlertDialog.Builder(activity)
-            .setMessage("'${f.nameWithoutExtension}' 플레이리스트 파일을 삭제할까요?\n(안의 MIDI 파일은 삭제되지 않습니다)")
-            .setPositiveButton("삭제") { _, _ ->
-                if (f.delete()) toast("🗑 삭제됨: ${f.nameWithoutExtension}") else toast("⚠️ 삭제 실패")
+            .setMessage(activity.getString(R.string.pl_delete_msg, f.nameWithoutExtension))
+            .setPositiveButton(activity.getString(R.string.common_delete)) { _, _ ->
+                if (f.delete()) toast(activity.getString(R.string.pl_deleted, f.nameWithoutExtension)) else toast(activity.getString(R.string.pl_delete_failed))
                 listDialog.dismiss()
                 showLoad()
             }
-            .setNegativeButton("취소", null)
+            .setNegativeButton(activity.getString(R.string.common_cancel), null)
             .show()
     }
 
@@ -341,23 +344,23 @@ class PlaylistDialog(
         val (found, skipped) = try {
             PlaylistStore.readM3u(f)
         } catch (e: Exception) {
-            toast("⚠️ 읽기 실패: ${e.message ?: e.javaClass.simpleName}")
+            toast(activity.getString(R.string.pl_read_failed, e.message ?: e.javaClass.simpleName))
             return
         }
-        if (found.isEmpty()) { toast("⚠️ 불러올 수 있는 곡이 없습니다 (${skipped}줄 건너뜀)"); return }
-        val note = if (skipped > 0) "\n(없는 파일 ${skipped}개는 제외됨)" else ""
+        if (found.isEmpty()) { toast(activity.getString(R.string.pl_nothing_loadable, plural(R.plurals.n_lines, skipped))); return }
+        val note = if (skipped > 0) activity.getString(R.string.pl_skipped_note, plural(R.plurals.n_files, skipped)) else ""
         if (store.items.isEmpty()) {
             store.replaceAll(found)
             edited()
-            toast("📂 ${found.size}곡 불러옴$note")
+            toast(activity.getString(R.string.pl_loaded, plural(R.plurals.n_tracks, found.size), note))
             return
         }
         AlertDialog.Builder(activity)
             .setTitle(f.nameWithoutExtension)
-            .setMessage("${found.size}곡$note\n\n현재 플레이리스트(${store.items.size}곡)를 어떻게 할까요?")
-            .setPositiveButton("바꾸기") { _, _ -> store.replaceAll(found); edited() }
-            .setNeutralButton("뒤에 추가") { _, _ -> store.add(found); edited() }
-            .setNegativeButton("취소", null)
+            .setMessage(activity.getString(R.string.pl_load_choose_msg, plural(R.plurals.n_tracks, found.size), note, plural(R.plurals.n_tracks, store.items.size)))
+            .setPositiveButton(activity.getString(R.string.pl_replace)) { _, _ -> store.replaceAll(found); edited() }
+            .setNeutralButton(activity.getString(R.string.pl_append)) { _, _ -> store.add(found); edited() }
+            .setNegativeButton(activity.getString(R.string.common_cancel), null)
             .show()
     }
 
@@ -414,7 +417,7 @@ class PlaylistDialog(
         }
 
         fun show() {
-            sh = makeShell("취소")
+            sh = makeShell(activity.getString(R.string.common_cancel))
             lv = ListView(activity).apply {
                 divider = null
                 this.adapter = ad
@@ -422,8 +425,8 @@ class PlaylistDialog(
             }
             sh.root.addView(lv, LinearLayout.LayoutParams(MATCH, 0, 1f))
 
-            btnAll = textButton("이 폴더 전체 선택", 12f) { toggleAll() }
-            btnAdd = textButton("추가 (0)", 12f) { commit() }
+            btnAll = textButton(activity.getString(R.string.pl_pick_select_all), 12f) { toggleAll() }
+            btnAdd = textButton(activity.getString(R.string.pl_pick_add, 0), 12f) { commit() }
             val bottom = LinearLayout(activity).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.END
@@ -450,14 +453,14 @@ class PlaylistDialog(
             ad.notifyDataSetChanged()
             lv.setSelection(0)
             val shown = d.absolutePath.removePrefix(root.absolutePath).ifEmpty { "/" }
-            sh.title.text = "$shown  (${midis.size}곡)"
+            sh.title.text = activity.getString(R.string.common_folder_count, shown, plural(R.plurals.n_tracks, midis.size))
             updateButtons()
         }
 
         private fun onRow(r: PickRow) {
             if (r.kind != 2) { load(r.file); return }
             val p = r.file.absolutePath
-            if (p in already) { toast("이미 플레이리스트에 있는 곡입니다"); return }
+            if (p in already) { toast(activity.getString(R.string.pl_pick_dup)); return }
             if (!picked.remove(p)) picked.add(p)
             ad.notifyDataSetChanged()
             updateButtons()
@@ -475,11 +478,11 @@ class PlaylistDialog(
         }
 
         private fun updateButtons() {
-            btnAdd.text = "추가 (${picked.size})"
+            btnAdd.text = activity.getString(R.string.pl_pick_add, picked.size)
             btnAdd.alpha = if (picked.isEmpty()) 0.4f else 1f
             val cand = candidates()
             val allOn = cand.isNotEmpty() && cand.all { it in picked }
-            btnAll.text = if (allOn) "이 폴더 선택 해제" else "이 폴더 전체 선택"
+            btnAll.text = if (allOn) activity.getString(R.string.pl_pick_deselect_all) else activity.getString(R.string.pl_pick_select_all)
             btnAll.alpha = if (cand.isEmpty()) 0.4f else 1f
         }
 
@@ -487,7 +490,7 @@ class PlaylistDialog(
             if (picked.isEmpty()) return
             val added = store.add(picked.map { File(it) })
             sh.dialog.dismiss()
-            toast("➕ ${added}곡 추가됨")
+            toast(activity.getString(R.string.pl_pick_added, plural(R.plurals.n_tracks, added)))
             edited()
         }
     }

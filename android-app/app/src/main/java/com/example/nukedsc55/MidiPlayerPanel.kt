@@ -44,6 +44,9 @@ class MidiPlayerPanel(
     /** 엔진이 MIDI를 받을 준비가 됐는지 (SC-55는 초기화 워밍업이 끝나야 함). */
     private val canPlay: () -> Boolean
 ) {
+    /** 곡 수 등 복수형 리소스(<plurals>)를 "N곡"/"N tracks" 문자열로 만든다. */
+    private fun plural(id: Int, n: Int): String = activity.resources.getQuantityString(id, n, n)
+
     companion object {
         private const val KEY_DIR = "midi_dir"
         private const val KEY_LAST = "midi_last_file"   // 마지막으로 재생한 곡(절대 경로) — 엔진 전환/앱 재시작 후 이어서
@@ -82,7 +85,7 @@ class MidiPlayerPanel(
     private var boundEngine: IEngine? = null
     private var currentDir: File? = null
     private var seeking = false
-    private var currentTrackTitle: String = "곡 없음"
+    private var currentTrackTitle: String = activity.getString(R.string.main_player_no_track)
 
     // ── 플레이리스트 ───────────────────────────────────────────────────────────────────────
     // 재생 목록(MidiPlaylist)은 폴더(탐색기에서 고른 곳) 또는 사용자 플레이리스트(store) 중 하나에서 만들어진다.
@@ -97,7 +100,7 @@ class MidiPlayerPanel(
         override fun onPlaylistEdited() { syncPlaylistEdit() }
         override fun applyPlaylist() {
             if (playlist == null) return
-            if (playingFromPlaylist) { status("📋 플레이리스트가 이미 적용되어 있습니다"); return }
+            if (playingFromPlaylist) { status(activity.getString(R.string.mp_playlist_already)); return }
             loadPlaylist(null) // 재생 목록을 플레이리스트로 교체 (1번 곡 준비, 재생은 ▶ 로)
         }
         override fun pickerStartDir(): File = currentDir ?: defaultDir()
@@ -202,7 +205,7 @@ class MidiPlayerPanel(
         btnMode.text = pl.mode.label
         sbProgress.progress = 0
         tvTime.text = "00:00 / 00:00"
-        currentTrackTitle = "곡 없음"
+        currentTrackTitle = activity.getString(R.string.main_player_no_track)
 
         requestAudioFocus()
         createMediaSession()
@@ -384,8 +387,8 @@ class MidiPlayerPanel(
 
     private fun guard(): Boolean {
         val pl = playlist ?: return false
-        if (!canPlay()) { status("⏳ SC-55 초기화 중… 잠시 후 다시 눌러주세요"); return false }
-        if (pl.files.isEmpty()) { status("⚠️ 재생할 MIDI 파일이 없습니다 — 📂로 폴더를 선택하거나 📋에 곡을 담으세요"); return false }
+        if (!canPlay()) { status(activity.getString(R.string.mp_sc55_initializing)); return false }
+        if (pl.files.isEmpty()) { status(activity.getString(R.string.mp_no_files)); return false }
         ensureAudioFocus()
         return true
     }
@@ -442,7 +445,7 @@ class MidiPlayerPanel(
         val idx = if (startFile != null) items.indexOfFirst { it.absolutePath == startFile.absolutePath }.coerceAtLeast(0) else 0
         pl.setQueue(items, idx)
         tvTitle.text = titleOf(pl, idx, items[idx])
-        status("📋 플레이리스트 ${items.size}곡 준비됨  (▶ 로 재생)")
+        status(activity.getString(R.string.mp_playlist_ready, plural(R.plurals.n_tracks, items.size)))
     }
 
     /** 플레이리스트 화면에서 곡을 눌렀을 때: 재생 목록을 플레이리스트로 바꾸고 그 곡부터 재생. */
@@ -450,7 +453,7 @@ class MidiPlayerPanel(
         val pl = playlist ?: return
         val items = store.items
         if (i !in items.indices) return
-        if (!canPlay()) { status("⏳ SC-55 초기화 중… 잠시 후 다시 눌러주세요"); return }
+        if (!canPlay()) { status(activity.getString(R.string.mp_sc55_initializing)); return }
         ensureAudioFocus()
         if (!playingFromPlaylist) {
             playingFromPlaylist = true
@@ -470,7 +473,7 @@ class MidiPlayerPanel(
         if (!playingFromPlaylist) return
         pl.updateQueue(store.items)
         val f = pl.files.getOrNull(pl.index)
-        val title = if (f != null) titleOf(pl, pl.index, f) else "플레이리스트 비어 있음"
+        val title = if (f != null) titleOf(pl, pl.index, f) else activity.getString(R.string.mp_playlist_empty)
         tvTitle.text = title
         currentTrackTitle = title
         updateMediaMetadata()
@@ -488,15 +491,15 @@ class MidiPlayerPanel(
         val list = MidiPlaylist.scan(dir)
         if (list.isEmpty()) {
             pl.setQueue(emptyList(), 0)
-            tvTitle.text = "MIDI 파일 없음 — ${dir.absolutePath}"
-            status("⚠️ .mid 파일이 없습니다: ${dir.absolutePath}  (📂로 다른 폴더 선택)")
+            tvTitle.text = activity.getString(R.string.mp_no_midi_title, dir.absolutePath)
+            status(activity.getString(R.string.mp_no_mid_status, dir.absolutePath))
             return
         }
         val idx = if (startFile != null) list.indexOfFirst { it.absolutePath == startFile.absolutePath }.coerceAtLeast(0) else 0
         pl.setQueue(list, idx)
         tvTitle.text = titleOf(pl, idx, list[idx])
         if (play) { if (guard()) pl.playIndex(idx) }
-        else status("🎵 ${list.size}곡 준비됨 — ${dir.name}  (▶ 로 재생)")
+        else status(activity.getString(R.string.mp_folder_ready, plural(R.plurals.n_tracks, list.size), dir.name))
     }
 
     /** 📂 폴더/파일 탐색 다이얼로그. 파일을 누르면 그 폴더가 재생 목록이 되어 그 곡부터 재생된다. */
@@ -518,10 +521,10 @@ class MidiPlayerPanel(
 
         val shown = dir.absolutePath.removePrefix(root.absolutePath).ifEmpty { "/" }
         val b = AlertDialog.Builder(activity)
-            .setTitle("$shown  (${midis.size}곡)")
-            .setNegativeButton("닫기", null)
+            .setTitle(activity.getString(R.string.common_folder_count, shown, plural(R.plurals.n_tracks, midis.size)))
+            .setNegativeButton(activity.getString(R.string.common_close), null)
         if (midis.isNotEmpty()) {
-            b.setPositiveButton("▶ 이 폴더 전체 재생") { _, _ ->
+            b.setPositiveButton(activity.getString(R.string.mp_play_folder)) { _, _ ->
                 val pl = playlist
                 if (pl != null && (pl.mode == PlayMode.SINGLE || pl.mode == PlayMode.LOOP_ONE)) {
                     pl.mode = PlayMode.FOLDER
@@ -532,7 +535,7 @@ class MidiPlayerPanel(
             }
         }
         if (labels.isEmpty()) {
-            b.setMessage("이 폴더에는 하위 폴더나 MIDI 파일이 없습니다.")
+            b.setMessage(activity.getString(R.string.mp_folder_empty))
         } else {
             b.setItems(labels.toTypedArray()) { _, which ->
                 val picked = entries[which]

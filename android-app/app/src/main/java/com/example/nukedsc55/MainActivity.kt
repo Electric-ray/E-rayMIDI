@@ -181,7 +181,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
                         usbMidiQueue.offer(if (offset == 0 && count == data.size) data else data.copyOfRange(offset, offset + count))
                     }
                 })
-                status("✅ USB MIDI 장치 연결됨")
+                status(getString(R.string.main_usb_connected))
             }, midiHandler)
         }
 
@@ -201,7 +201,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
                 runCatching { usbMidiOpenDevice?.close() }
                 usbMidiOutputPort = null
                 usbMidiOpenDevice = null
-                status("⚠️ USB MIDI 장치 연결 끊김 — 재연결 대기 중")
+                status(getString(R.string.main_usb_disconnected))
             }
         }
         midiManager.registerDeviceCallback(usbMidiDeviceCallback!!, midiHandler)
@@ -453,7 +453,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         btnResetEngine.setOnClickListener {
             currentEngine()?.let {
                 it.resetEngine(true)
-                status("🔄 기기 초기화됨")
+                status(getString(R.string.main_device_reset))
             }
             // USB MIDI기기 모드에서 "연결은 됐는데 소리가 안 나오는" 좀비 상태
             // 제보 대응: 시스템이 onDeviceRemoved/onDeviceAdded를 못 쏴주는
@@ -462,7 +462,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
             if (findViewById<RadioButton>(R.id.rbConnUsbMidi).isChecked && activeEngineType != null) {
                 stopUsbMidiPeripheral()
                 startUsbMidiPeripheral()
-                status("🔄 USB MIDI 연결 재시작됨")
+                status(getString(R.string.main_usb_restarted))
             }
             // MIDI 파일 모드에서는 "초기화" = 재생 중인 곡 정지 (엔진 상태는 위에서 이미 정리됨)
             if (findViewById<RadioButton>(R.id.rbConnMidiFile).isChecked && activeEngineType != null) {
@@ -527,7 +527,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         val pad = if (on) 0 else dp(8)
         findViewById<View>(R.id.rootLayout).setPadding(pad, pad, pad, pad)
         btnLcdFullscreen.setImageResource(if (on) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen)
-        btnLcdFullscreen.contentDescription = if (on) "LCD 전체화면 해제" else "LCD 전체화면"
+        btnLcdFullscreen.contentDescription = if (on) getString(R.string.main_lcd_fullscreen_exit) else getString(R.string.main_lcd_fullscreen)
         fullscreenBackCallback.isEnabled = on
         applyImmersive(on)
     }
@@ -579,13 +579,13 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
 
     // ── Gearmulator 기종 선택 ────────────────────────────────────────────
     private fun refreshGearmulatorModelButton() {
-        btnGearmulatorModel.text = "🎹 기종: ${gearmulatorEngine.currentModel.label} ▾"
+        btnGearmulatorModel.text = getString(R.string.main_gm_model_btn, gearmulatorEngine.currentModel.label)
         btnGearmulatorModel.isEnabled = !gearmulatorEngine.engineRunning
     }
 
     private fun showGearmulatorModelPicker() {
         if (gearmulatorEngine.engineRunning) {
-            status("⚠️ 기종을 바꾸려면 먼저 연결을 끊어주세요")
+            status(getString(R.string.main_gm_model_busy))
             return
         }
         val models = GearmulatorEngine.Model.values()
@@ -596,16 +596,16 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
             "$mark ${m.label}"
         }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Gearmulator 기종 선택")
+            .setTitle(getString(R.string.main_gm_model_title))
             .setItems(items) { _, which ->
                 val picked = models[which]
                 if (gearmulatorEngine.selectModel(picked)) {
                     refreshGearmulatorModelButton()
                     updateRomStatus()
-                    status("기종 선택: ${picked.label}")
+                    status(getString(R.string.main_gm_model_selected, picked.label))
                 }
             }
-            .setNegativeButton("취소", null)
+            .setNegativeButton(getString(R.string.common_cancel), null)
             .show()
     }
 
@@ -623,7 +623,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
             tvSoundFontName.text = preselect.name
         } else {
             selectedSoundFontPath = null
-            tvSoundFontName.text = "선택된 사운드폰트 없음 (${sfEngine.SOUNDFONT_DIR})"
+            tvSoundFontName.text = getString(R.string.main_sf_none_dir, sfEngine.SOUNDFONT_DIR)
         }
     }
 
@@ -631,16 +631,16 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         val files = sfEngine.getSoundFontFileList()
         if (files.isEmpty()) {
             AlertDialog.Builder(this)
-                .setTitle("사운드폰트 없음")
-                .setMessage("다음 폴더에 .sf2 파일을 넣어주세요:\n\n${sfEngine.SOUNDFONT_DIR}")
-                .setPositiveButton("확인", null)
+                .setTitle(getString(R.string.main_sf_missing_title))
+                .setMessage(getString(R.string.main_sf_missing_msg, sfEngine.SOUNDFONT_DIR))
+                .setPositiveButton(getString(R.string.common_ok), null)
                 .show()
             return
         }
         val names = files.map { it.name }.toTypedArray()
         val currentIdx = files.indexOfFirst { it.absolutePath == selectedSoundFontPath }.coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("사운드폰트 선택")
+            .setTitle(getString(R.string.main_sf_pick_title))
             .setSingleChoiceItems(names, currentIdx) { dialog, which ->
                 val picked = files[which]
                 selectedSoundFontPath = picked.absolutePath
@@ -648,7 +648,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
                 prefs.edit().putString("last_soundfont", picked.absolutePath).apply()
                 dialog.dismiss()
             }
-            .setNegativeButton("취소", null)
+            .setNegativeButton(getString(R.string.common_cancel), null)
             .show()
     }
 
@@ -721,9 +721,9 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             AlertDialog.Builder(this)
-                .setTitle("파일 접근 권한 필요")
-                .setMessage("ROM/사운드폰트 파일을 읽으려면 \"모든 파일 접근\" 권한이 필요합니다.")
-                .setPositiveButton("설정 열기") { _, _ ->
+                .setTitle(getString(R.string.main_perm_title))
+                .setMessage(getString(R.string.main_perm_msg))
+                .setPositiveButton(getString(R.string.main_perm_open_settings)) { _, _ ->
                     @Suppress("DEPRECATION")
                     startActivityForResult(
                         Intent(
@@ -733,7 +733,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
                         REQ_MANAGE_STORAGE
                     )
                 }
-                .setNegativeButton("취소") { _, _ -> status("권한 없음 — 파일을 읽을 수 없습니다") }
+                .setNegativeButton(getString(R.string.common_cancel)) { _, _ -> status(getString(R.string.main_perm_none)) }
                 .setCancelable(false)
                 .show()
         } else {
@@ -749,7 +749,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQ_MANAGE_STORAGE) {
             if (Environment.isExternalStorageManager()) onPermissionsReady()
-            else status("권한 거부됨 — 설정에서 허용해주세요")
+            else status(getString(R.string.main_perm_denied_settings))
         }
     }
 
@@ -759,19 +759,19 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
             results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED)
             onPermissionsReady()
         else
-            status("저장소 권한 거부됨")
+            status(getString(R.string.main_storage_denied))
     }
 
     private fun onPermissionsReady() {
         updateRomStatus()
         if (rbEngineSoundfont.isChecked) refreshSoundFontSelection()
-        status("준비됨 — ${sc55Engine.version()}")
+        status(getString(R.string.main_ready, sc55Engine.version()))
     }
 
     // ── ROM 상태 ──────────────────────────────────────────────────────────
     private fun updateRomStatus() {
         if (!hasStoragePermission()) {
-            tvRomStatus.text = "파일 접근 권한 없음"
+            tvRomStatus.text = getString(R.string.main_no_file_access)
             return
         }
         if (rbEngineGearmulator.isChecked) {
@@ -779,16 +779,16 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
             // 체크 방식이 다르다 (GearmulatorEngine.isModelAvailable 참고).
             val model = gearmulatorEngine.currentModel
             tvRomStatus.text = if (gearmulatorEngine.isModelAvailable(model))
-                "✅ ${model.label} ROM 확인됨\n${gearmulatorEngine.ROM_DIR}"
+                getString(R.string.main_rom_gm_ok, model.label, gearmulatorEngine.ROM_DIR)
             else
-                "⚠️ ${model.label} ROM 없음\n${gearmulatorEngine.ROM_DIR}"
+                getString(R.string.main_rom_gm_missing, model.label, gearmulatorEngine.ROM_DIR)
             return
         }
         if (rbEngineMu2000.isChecked) {
             tvRomStatus.text = if (mu2000Engine.isRomAvailable())
-                "✅ MU2000 ROM 확인됨\n${mu2000Engine.ROM_DIR}"
+                getString(R.string.main_rom_mu_ok, mu2000Engine.ROM_DIR)
             else
-                "⚠️ MU2000 ROM 없음(프로그램/웨이브 4개 필요)\n${mu2000Engine.ROM_DIR}"
+                getString(R.string.main_rom_mu_missing, mu2000Engine.ROM_DIR)
             return
         }
         val romDirPath = when {
@@ -800,13 +800,13 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
             else -> sc55Engine.getRomFileList()
         }
         val romDir = File(romDirPath)
-        if (needed.isEmpty()) { tvRomStatus.text = "ROM 목록 조회 중…"; return }
+        if (needed.isEmpty()) { tvRomStatus.text = getString(R.string.main_rom_listing); return }
         val found   = needed.count { File(romDir, it).exists() }
         val missing = needed.filter { !File(romDir, it).exists() }
         tvRomStatus.text = if (found == needed.size)
-            "✅ ROM ${found}/${needed.size}개 확인\n$romDirPath"
+            getString(R.string.main_rom_ok, found, needed.size, romDirPath)
         else
-            "⚠️ ROM ${found}/${needed.size}개\n없음: ${missing.joinToString(", ")}"
+            getString(R.string.main_rom_partial, found, needed.size, missing.joinToString(", "))
     }
 
     private fun showRomHelp() {
@@ -817,9 +817,9 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
             else -> sc55Engine.getRomHelpText()
         }
         AlertDialog.Builder(this)
-            .setTitle("ROM 파일 안내")
+            .setTitle(getString(R.string.main_rom_help_title))
             .setMessage(helpText)
-            .setPositiveButton("확인", null)
+            .setPositiveButton(getString(R.string.common_ok), null)
             .show()
     }
 
@@ -849,7 +849,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
                 useUsbMidiDevice -> {
                     EngineRegistry.active = engine
                     startUsbMidiPeripheral()
-                    status("🎹 USB MIDI기기 모드 — Windows 등 PC에서 이 폰을 MIDI 입력장치로 선택하세요")
+                    status(getString(R.string.main_usb_device_mode))
                     true
                 }
                 useRtp -> { engine.startRtp(); true }
@@ -860,24 +860,24 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         if (useSoundFont) {
             val path = selectedSoundFontPath
             if (path == null) {
-                status("⚠️ 먼저 사운드폰트 파일을 선택하세요")
+                status(getString(R.string.main_sf_select_first))
                 showSoundFontPicker()
                 return
             }
             if (!sfEngine.initEngine(path)) return
-            if (!startInputPath(sfEngine)) status("⚠️ USB 연결 대기 중 (권한 확인)")
+            if (!startInputPath(sfEngine)) status(getString(R.string.main_usb_waiting))
             activeEngineType = EngineType.SOUNDFONT
             if (!useUsbMidiDevice) EngineRegistry.active = sfEngine
             startInstrumentPanel()
         } else if (useMunt) {
             if (!muntEngine.initEngine()) return
-            if (!startInputPath(muntEngine)) status("⚠️ USB 연결 대기 중 (권한 확인)")
+            if (!startInputPath(muntEngine)) status(getString(R.string.main_usb_waiting))
             activeEngineType = EngineType.MUNT
             if (!useUsbMidiDevice) EngineRegistry.active = muntEngine
             startInstrumentPanel()
         } else if (useGearmulator) {
             if (!gearmulatorEngine.initEngine(gearmulatorEngine.currentModel)) return
-            if (!startInputPath(gearmulatorEngine)) status("⚠️ USB 연결 대기 중 (권한 확인)")
+            if (!startInputPath(gearmulatorEngine)) status(getString(R.string.main_usb_waiting))
             activeEngineType = EngineType.GEARMULATOR
             if (!useUsbMidiDevice) EngineRegistry.active = gearmulatorEngine
             refreshGearmulatorModelButton()
@@ -885,14 +885,14 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
             startInstrumentPanel()
         } else if (useMu2000) {
             if (!mu2000Engine.initEngine()) return
-            if (!startInputPath(mu2000Engine)) status("⚠️ USB 연결 대기 중 (권한 확인)")
+            if (!startInputPath(mu2000Engine)) status(getString(R.string.main_usb_waiting))
             activeEngineType = EngineType.MU2000
             if (!useUsbMidiDevice) EngineRegistry.active = mu2000Engine
             mu2000LcdPump.start()
             startInstrumentPanel()
         } else {
             if (!sc55Engine.initEngine()) return
-            if (!startInputPath(sc55Engine)) status("⚠️ USB 연결 대기 중 (권한 확인)")
+            if (!startInputPath(sc55Engine)) status(getString(R.string.main_usb_waiting))
             startLcdUpdates()
             activeEngineType = EngineType.SC55
             if (!useUsbMidiDevice) EngineRegistry.active = sc55Engine
@@ -903,7 +903,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         rgEngine.isEnabled = false
         for (i in 0 until rgEngine.childCount) rgEngine.getChildAt(i).isEnabled = false
         btnPickSoundFont.isEnabled = false
-        btnConnectToggle.text = "⏹ 정지"
+        btnConnectToggle.text = getString(R.string.main_btn_stop)
         btnConnectToggle.backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF6B0000.toInt())
         btnResetEngine.isEnabled = true
         acquirePlaybackWakeLock()
@@ -933,10 +933,10 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         rgEngine.isEnabled = true
         for (i in 0 until rgEngine.childCount) rgEngine.getChildAt(i).isEnabled = true
         btnPickSoundFont.isEnabled = true
-        btnConnectToggle.text = "▶ 연결 시작"
+        btnConnectToggle.text = getString(R.string.main_btn_connect_start)
         btnConnectToggle.backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF0F3460.toInt())
         btnResetEngine.isEnabled = false
-        status("⏹ 정지됨")
+        status(getString(R.string.main_stopped))
         updateRomStatus()
         releasePlaybackWakeLock()
         stopKeepAliveService()
