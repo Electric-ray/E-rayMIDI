@@ -197,6 +197,14 @@ class MuntEngine(val ctx: Context) : IEngine {
         (b[7].toInt() and 0xFF) in 0x0D..0x15 &&
         (b[8].toInt() and 0xFF) == 0x10
 
+    // MIDI 파일 곡 시작용: 직전 곡의 SysEx 캐시를 비우고 MT-32를 리셋한다.
+    // (resetEngine(hard=true)는 캐시를 "재생"해서 이전 곡 설정을 되살리므로 여기서는 쓰지 않는다.)
+    override fun resetForSong(): Long {
+        synchronized(mt32CacheLock) { mt32SysexCache.clear() }
+        nativeResetSynth()
+        return MidiResets.SETTLE_MS
+    }
+
     // ── MIDI 디스패치 ────────────────────────────────────────────────────
     override fun dispatchMidi(bytes: ByteArray) {
         if (bytes.isEmpty()) return

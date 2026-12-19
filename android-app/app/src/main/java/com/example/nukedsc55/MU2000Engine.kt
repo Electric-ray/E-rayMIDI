@@ -219,6 +219,13 @@ class MU2000Engine(val ctx: Context) : IEngine {
         resetPartTracking()
     }
 
+    // MIDI 파일 곡 시작용: XG System On으로 모든 파트와 이펙트를 XG 기본값으로 되돌린다.
+    // (GS/GM 곡은 파일이 직접 보내는 GS Reset/GM On이 뒤이어 모드를 바꾼다.)
+    override fun resetForSong(): Long {
+        dispatchMidi(MidiResets.XG_SYSTEM_ON)
+        return MidiResets.SETTLE_MS
+    }
+
     fun version(): String = "S-MU2000 (d44b089)"
 
     // ── 파트/채널 상태 추적 (LED 패널용, GearmulatorEngine과 동일한 패턴) ──

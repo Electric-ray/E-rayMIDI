@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -257,6 +258,42 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         runCatching { if (wakeLock?.isHeld == true) wakeLock?.release() }
         wakeLock = null
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+    }
+
+    // 웨이크락은 CPU가 잠드는 것만 막는다. 앱이 백그라운드로 가면(다른 앱 사용/화면 끔) Android가 프로세스를
+    // 낮은 스케줄링 등급(많은 기기에서 작은 코어 위주)으로 내려 무거운 엔진이 끊기므로, 연결 중에는
+    // 포그라운드 서비스(PlaybackService)로 프로세스 등급을 유지한다. 서비스는 알림 1개만 띄울 뿐
+    // 엔진/오디오는 여전히 이 Activity가 소유한다. 서비스 시작에 실패해도 예전 방식(웨이크락+화면 켜둠)으로 동작.
+    // Android 13+ 알림 권한(POST_NOTIFICATIONS)은 거부해도 서비스는 동작한다(알림만 안 보임).
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+            // 권한 결과가 나온 뒤 알림이 보이도록 연결 중이면 알림을 다시 올린다.
+            if (activeEngineType != null) PlaybackService.start(this, currentEngineLabel())
+        }
+    private var notificationPermissionAsked = false
+
+    private fun currentEngineLabel(): String = when (activeEngineType) {
+        EngineType.SC55 -> "SC-55"
+        EngineType.SOUNDFONT -> "SoundFont"
+        EngineType.MUNT -> "MT-32"
+        EngineType.GEARMULATOR -> "88emu"
+        EngineType.MU2000 -> "S-MU2000"
+        null -> ""
+    }
+
+    private fun startKeepAliveService() {
+        if (Build.VERSION.SDK_INT >= 33 && !notificationPermissionAsked &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionAsked = true
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        PlaybackService.start(this, currentEngineLabel())
+    }
+
+    private fun stopKeepAliveService() {
+        PlaybackService.stop(this)
     }
 
     // ── LCD 렌더링 상태 ──────────────────────────────────────────────────────
@@ -870,6 +907,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         btnConnectToggle.backgroundTintList = android.content.res.ColorStateList.valueOf(0xFF6B0000.toInt())
         btnResetEngine.isEnabled = true
         acquirePlaybackWakeLock()
+        startKeepAliveService()
     }
 
     private fun stopAll() {
@@ -901,6 +939,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         status("⏹ 정지됨")
         updateRomStatus()
         releasePlaybackWakeLock()
+        stopKeepAliveService()
     }
 
     fun status(msg: String) {
@@ -915,6 +954,7 @@ private const val LCD_FPS_INTERVAL_MS = 50L // ~20fps
         if (::mu2000LcdPump.isInitialized) mu2000LcdPump.stop()
         stopInstrumentPanel()
         releasePlaybackWakeLock()
+        stopKeepAliveService()
         lcdThread.quitSafely()
         if (activeEngineType != null) stopAll()
     }

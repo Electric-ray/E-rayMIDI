@@ -10,6 +10,13 @@
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <!-- WifiManager.createWifiLock() -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- 연결(재생) 중 백그라운드에서도 CPU를 확보하는 포그라운드 서비스(PlaybackService).
+         Android 14+는 서비스 유형별 권한이 따로 필요하고, Android 13+는 알림 표시에 알림 권한이 필요하다
+         (알림 권한을 거부해도 서비스 자체는 동작한다). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- WifiManager.createMulticastLock() – RtpMidiSession mDNS 수신에 필요 -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
@@ -55,6 +62,12 @@
                 android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
                 android:resource="@xml/device_filter" />
         </activity>
+
+        <!-- 연결 중 앱을 포그라운드로 유지하는 서비스 (MainActivity가 start/stop) -->
+        <service
+            android:name=".PlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- USB MIDI 주변장치 모드: 이 서비스가 등록되면 Windows PC 등 USB로 연결된
              호스트가 이 안드로이드 기기를 표준 MIDI 입력장치로 인식한다. -->

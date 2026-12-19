@@ -262,6 +262,15 @@ class SC55Engine(val ctx: Context) : IEngine {
         allNotesOff()
     }
 
+    // MIDI 파일 곡 시작용. 위의 "자동 GS Reset 금지" 정책을 존중해서 기본은 아무 SysEx도 보내지 않고
+    // (0 반환 → 플레이어가 채널 기본값만 복구), MidiResets.FULL_RESET_SC55를 켰을 때만 GS Reset +
+    // 대기를 수행한다. 라이브 입력 경로에는 영향 없음(MIDI 파일 플레이어만 호출).
+    override fun resetForSong(): Long {
+        if (!MidiResets.FULL_RESET_SC55) return 0L
+        dispatchMidi(MidiResets.GS_RESET)
+        return MidiResets.SETTLE_MS
+    }
+
     // ── 서스테인(CC64) 워치독 ──────────────────────────────────────────
     // RTP는 UDP라 패킷이 통채 유실될 수 있고, 하필 CC64=0(페달 해제)이 유실되면
     // 이후 모든 노트가 곽 끝까지 계속 울릴 수 있다 (USB는 유선이라 사실상 이런

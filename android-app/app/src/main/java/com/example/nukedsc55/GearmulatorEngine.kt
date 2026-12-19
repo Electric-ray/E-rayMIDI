@@ -285,6 +285,19 @@ class GearmulatorEngine(val ctx: Context) : IEngine {
         resetPartTracking()
     }
 
+    // MIDI 파일 곡 시작용.
+    //  - MT-32/CM 계열: 기기 고유 리셋(7F 00 00 "all parameters reset")을 보내고 오래 기다린다.
+    //  - Sound Canvas 계열: 위의 "자동 경로 전체 리셋 금지" 정책을 존중해서 기본은 보내지 않는다
+    //    (MidiResets.FULL_RESET_88EMU_SOUND_CANVAS로 시험 가능). 0 반환 → 플레이어가 채널 기본값만 복구.
+    override fun resetForSong(): Long = when (currentModel) {
+        Model.MT32_OLD, Model.MT32_NEW, Model.CM32L, Model.CM32P, Model.CM64 -> {
+            hardResetDevice(); MidiResets.SETTLE_MT32_MS
+        }
+        else -> if (MidiResets.FULL_RESET_88EMU_SOUND_CANVAS) {
+            hardResetDevice(); MidiResets.SETTLE_MS
+        } else 0L
+    }
+
     fun version(): String = nativeGetVersion()
 
     // ── 실제 문자 LCD (MT-32/CM-32L류 전용) ─────────────────────────────

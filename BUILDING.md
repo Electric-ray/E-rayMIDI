@@ -333,6 +333,22 @@ LCD 하드웨어가 없는 엔진이나 1줄 문자 LCD는 별도 네이티브 �
 실제 플레이어 상태로 판단합니다. 마지막으로 재생한 곡은 SharedPreferences(`midi_last_file`)에
 저장되어 플레이어 시작 시 그 곡이 선택됩니다.
 
+### MIDI 파일 곡 시작 리셋과 포그라운드 서비스 (v1.92)
+- `IEngine.resetForSong()`: MIDI 파일 플레이어가 곡을 처음부터 시작하기 직전에만 부른다(라이브 입력에서는
+  부르지 않음). 엔진 고유의 완전 리셋을 보내고 기다려야 할 시간(ms)을 반환하며, 0이면 "완전 리셋을 안
+  보냄"이다(플레이어가 채널 기본값 복구만 수행). 기본 구현은 GM System On이고, 엔진별 구현과 상수는
+  `MidiResets.kt`에 있다.
+- `MidiFilePlayer`는 `resetPending`으로 "장치가 이 곡의 시작 전 상태가 아니다"를 추적한다(불러오기/정지/
+  자연 종료에서 true, 재생 시작에서 소비). 순서는 리셋 → 대기 → 채널 기본값(채널당 2ms 간격) → (정지 상태에서
+  시크했다면) 악기 상태 복구(chase) → 곡 시작이고, 곡 시작 시각은 대기 + 40ms만큼 뒤로 밀린다. 드럼 채널(ch10)에는
+  뱅크 셀렉트를 보내지 않는다(XG 등에서 드럼 파트가 멜로딕 음색으로 바뀜).
+- SC-55(Nuked)와 88emu의 Sound Canvas 계열은 "자동 GS Reset 금지" 결정을 지키려고
+  `MidiResets.FULL_RESET_*` 스위치가 기본 false다.
+- `PlaybackService`: 연결 중 앱을 포그라운드 서비스(`foregroundServiceType="mediaPlayback"`)로 유지한다.
+  `MainActivity.startKeepAliveService()/stopKeepAliveService()`가 연결 시작/정지/종료에 맞춰 부르고, 엔진
+  소유권은 옮기지 않았다. 매니페스트에 `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`(Android 14+),
+  `POST_NOTIFICATIONS`(Android 13+)가 필요하다.
+
 ### 벤더링 소스 갱신 시 주의 (v1.9)
 - 앱에 들어 있는 gearmulator 88lib는 업스트림 `6ef301a`(2026-09-26), S-MU2000 코어는
   `b26bfa5`(2026-10-03) 시점입니다. 우리가 직접 수정한 업스트림 파일은 88lib의
@@ -346,6 +362,9 @@ LCD 하드웨어가 없는 엔진이나 1줄 문자 LCD는 별도 네이티브 �
   `deviceModel.h`/`romRegistry.h`/`mu2000.cpp`/`voices.h`는 일부만 반영한 상태이므로 통째로
   덮어쓰기 전에 이 부분이 포함되는지 확인하세요. 안 가져온 것: 새 기종(SC-880/SK-88/MV-30),
   SC-8820 CPU ROM(`4bdb7527`), S-MU2000 스레드 모드 수정(`5df0de8`, `7e6ebab`).
+- **(v1.92) 위에 더 얹은 것**: gearmulator `f024f0cd`(cpu/h8500/adc.cpp), `805f409c`(cpu/h8500/ports.cpp),
+  `5d1a1369`(cpu/mcs96/exec.cpp). 세 파일 모두 업스트림 패치 후 버전과 같으므로 통째로 덮어써도 된다.
+  S-MU2000 `5df0de8`/`7e6ebab`(스레드 모드)는 `set_threaded(true)`를 켤 때 함께 가져와야 한다.
 - 벤더링 파일은 CRLF로 저장되어 있습니다. 패치를 `git apply`로 적용할 때는 LF로 바꿔 적용한 뒤
   CRLF로 되돌리세요.
 - **헤더가 바뀌는 벤더링 소스를 갱신한 뒤에는 반드시 전체 재빌드(또는 파일 수정 시각 갱신)를

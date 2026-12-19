@@ -6,8 +6,8 @@ import java.util.concurrent.locks.LockSupport
  * MidiFilePlayer.kt — 파싱된 MIDI 곡(MidiSequence) 한 곡을 재생하는 시퀀서.
  *
  * "MIDI 파일 재생"을 새 오디오 경로로 만들지 않고, RTP-MIDI/USB와 똑같은 "또 하나의 MIDI 입력원"으로
- * 취급한다: 정해진 시각이 되면 메시지를 IEngine.dispatchMidi()에 넣을 뿐이다. 그래서 SC-55 / MT-32 /
- * SoundFont / S-YXG50 네 엔진이 코드 수정 없이 모두 파일을 재생할 수 있다.
+ * 취급한다: 정해진 시각이 되면 메시지를 IEngine.dispatchMidi()에 넣을 뿐이다. 그래서 모든 엔진이
+ * 코드 수정 없이 파일을 재생할 수 있다.
  *
  * 안드로이드 API를 쓰지 않는다(스레드 우선순위는 threadInit으로 주입) → JVM에서 그대로 테스트 가능.
  *
@@ -15,6 +15,15 @@ import java.util.concurrent.locks.LockSupport
  *  - 재생 중에는 전용 스레드 1개가 시각에 맞춰 메시지를 보낸다.
  *  - 일시정지/정지/시크/다른 곡 로드는 session 번호를 올려서 이전 스레드가 스스로 물러나게 한다.
  *    메시지 전송과 session 확인은 같은 lock 안에서 하므로, 정지 직후에 Note On이 새어 나가 음이 걸리는 일이 없다.
+ *
+ * 곡 시작 리셋
+ *  곡을 처음부터(또는 정지 상태에서 시크해) 시작할 때마다 장치를 "곡 시작 전 상태"로 되돌린다. 안 그러면
+ *  초기 설정(프로그램/팬/센드/SysEx)을 보내지 않는 파일이 이전 곡의 설정을 그대로 이어받는다.
+ *   1) IEngine.resetForSong() — 엔진 고유의 완전 리셋. 보냈으면 MidiResets의 대기 시간만큼 기다린다.
+ *   2) 대기 뒤 채널 기본값 복구(채널별로 간격을 두고 전송). 완전 리셋을 못 보낸 엔진은 프로그램/뱅크/팬/센드까지,
+ *      보낸 엔진은 컨트롤러 초기화와 볼륨만.
+ *   3) 시크로 시작한 경우 그 위치의 악기 상태 복구(chase).
+ *  일시정지 후 이어 재생이나 재생 중 시크는 리셋하지 않는다(장치가 이미 이 곡의 상태이므로).
  *
  * 볼륨
  *  엔진 네이티브 게인은 Kotlin에서 접근할 수 없으므로, 파일 재생 볼륨은 채널 볼륨(CC7)에 마스터 비율을 곱하는
@@ -30,6 +39,9 @@ class MidiFilePlayer(
     companion object {
         private const val END_PAD_US = 1_000_000L   // 마지막 이벤트 뒤 잔향이 사라질 여유
         private const val MAX_PARK_NS = 20_000_000L // 대기 중에도 20ms마다 정지/일시정지 요청 확인
+        private const val CHANNEL_GAP_NS = 2_000_000L // 채널 기본값 복구 시 채널 사이 간격(2ms) — MIDI 입력 버퍼 보호
+        private const val DEFAULTS_LEAD_MS = 40L       // 채널 기본값 복구(16채널 x 2ms)가 끝날 때까지 곡 시작을 미루는 시간
+        private const val DRUM_CH = 9                  // 0 기반 채널 10 — 뱅크 셀렉트를 보내면 XG 등에서 드럼 파트가 멜로딕이 됨
     }
 
     @Volatile var state: State = State.STOPPED
@@ -53,6 +65,9 @@ class MidiFilePlayer(
     private val chanVol = IntArray(16) { 100 } // 곡이 마지막으로 지정한 채널별 CC7 (GM 기본값 100)
     @Volatile private var master = 100          // 0..100 (%)
 
+    /** true = 장치가 아직 "이 곡의 시작 전 상태"가 아니다 → 다음 재생 시작 때 리셋 (불러오기/정지/자연 종료 시 true). */
+    private var resetPending = true
+
     val hasSequence: Boolean get() = seq != null
     val durationMs: Long get() = (seq?.durationUs ?: 0L) / 1000L
     val positionMs: Long get() = positionUs() / 1000L
@@ -66,6 +81,7 @@ class MidiFilePlayer(
             if (state != State.STOPPED) haltLocked()
             seq = s
             pausedPosUs = 0L
+            resetPending = true
         }
         onStateChanged?.invoke()
     }
@@ -77,7 +93,7 @@ class MidiFilePlayer(
             when (state) {
                 State.PLAYING -> {}
                 State.PAUSED -> startWorkerLocked(s, pausedPosUs)
-                State.STOPPED -> { prepareSongLocked(); startWorkerLocked(s, 0L) }
+                State.STOPPED -> startWorkerLocked(s, 0L)   // 곡 시작 리셋은 startWorkerLocked가 수행
             }
         }
         onStateChanged?.invoke()
@@ -104,11 +120,15 @@ class MidiFilePlayer(
             val s = seq ?: return
             val target = (posMs * 1000L).coerceIn(0L, s.durationUs)
             val wasPlaying = state == State.PLAYING
-            if (state == State.STOPPED) prepareSongLocked()
             session++
-            engineProvider()?.allNotesOff()
-            chaseLocked(s, target)
             pausedPosUs = target
+            if (!resetPending) {
+                // 장치가 이미 이 곡의 상태 → 지금 위치의 악기 상태를 바로 복구
+                engineProvider()?.allNotesOff()
+                chaseLocked(s, target)
+            }
+            // resetPending이면 장치가 아직 곡 시작 전 상태다. 리셋이 먼저 가야 하므로 복구는 재생을 시작할 때
+            // (startWorkerLocked: 리셋 → 대기 → 기본값 → 복구) 한꺼번에 한다.
             if (wasPlaying) startWorkerLocked(s, target) else state = State.PAUSED
         }
         onStateChanged?.invoke()
@@ -140,17 +160,58 @@ class MidiFilePlayer(
         session++
         state = State.STOPPED
         pausedPosUs = 0L
+        resetPending = true
         engineProvider()?.allNotesOff()
     }
 
-    /** 곡을 처음부터 재생하기 직전: 소리 정리 + 컨트롤러 초기화 + 채널 볼륨을 기본값(100)에 마스터 비율 적용. */
-    private fun prepareSongLocked() {
-        val e = engineProvider() ?: return
+    /**
+     * 곡 시작 리셋 1단계(lock 안, 호출 스레드): 소리 정리 + 채널 볼륨 기본값 + 엔진 고유 완전 리셋.
+     * 반환값 = 장치가 돌아올 때까지 기다릴 시간(ms), 0이면 완전 리셋을 보내지 않은 것.
+     */
+    private fun beginSongLocked(): Long {
+        val e = engineProvider() ?: return 0L
         e.allNotesOff()
         for (ch in 0 until 16) chanVol[ch] = 100
+        return e.resetForSong()
+    }
+
+    /**
+     * 곡 시작 리셋 2단계(재생 스레드, 대기 뒤): 채널 기본값 복구. 채널마다 lock을 잡았다 놓으며 간격을 두고 보낸다
+     * (정지 요청에 바로 반응하고, 한꺼번에 몰아 보내 장치의 MIDI 입력 버퍼가 넘치는 것도 피한다).
+     * fullReset=true면 장치가 이미 리셋됐으므로 컨트롤러 초기화와 볼륨만, false면 프로그램/뱅크/팬/센드까지.
+     * 세션이 바뀌어 중단되면 false.
+     */
+    private fun applyChannelDefaults(my: Int, fullReset: Boolean): Boolean {
         for (ch in 0 until 16) {
-            e.dispatchMidi(byteArrayOf((0xB0 or ch).toByte(), 121, 0)) // Reset All Controllers
-            e.dispatchMidi(cc7(ch))
+            synchronized(lock) {
+                if (session != my) return false
+                val e = engineProvider() ?: return true
+                val st = 0xB0 or ch
+                e.dispatchMidi(byteArrayOf(st.toByte(), 121, 0))                 // Reset All Controllers
+                if (!fullReset) {
+                    if (ch != DRUM_CH) {
+                        e.dispatchMidi(byteArrayOf(st.toByte(), 0, 0))           // Bank Select MSB
+                        e.dispatchMidi(byteArrayOf(st.toByte(), 32, 0))          // Bank Select LSB
+                    }
+                    e.dispatchMidi(byteArrayOf((0xC0 or ch).toByte(), 0))        // Program Change 0
+                    e.dispatchMidi(byteArrayOf(st.toByte(), 10, 64))             // Pan 중앙
+                    e.dispatchMidi(byteArrayOf(st.toByte(), 91, 40))             // Reverb Send (GM/GS/XG 기본값)
+                    e.dispatchMidi(byteArrayOf(st.toByte(), 93, 0))              // Chorus Send
+                }
+                e.dispatchMidi(cc7(ch))
+            }
+            LockSupport.parkNanos(CHANNEL_GAP_NS)
+        }
+        return true
+    }
+
+    /** deadline(System.nanoTime 기준)까지 기다린다. 그 사이 세션이 바뀌면(정지/일시정지/시크/다른 곡) false. */
+    private fun parkUntil(my: Int, deadline: Long): Boolean {
+        while (true) {
+            if (session != my) return false
+            val wait = deadline - System.nanoTime()
+            if (wait <= 0L) return true
+            LockSupport.parkNanos(minOf(wait, MAX_PARK_NS))
         }
     }
 
@@ -158,12 +219,35 @@ class MidiFilePlayer(
         session++
         val my = session
         pausedPosUs = posUs
-        val t0 = System.nanoTime() - posUs * 1000L
+
+        // 장치가 곡 시작 전 상태가 아니면(불러온 직후/정지 후/자연 종료 후) 여기서 리셋을 시작한다.
+        // 일시정지에서 이어 재생하거나 재생 중 시크한 경우에는 리셋하지 않는다.
+        val fresh = resetPending
+        var settleMs = 0L
+        if (fresh) {
+            resetPending = false
+            settleMs = beginSongLocked()
+        }
+        val fullReset = settleMs > 0L
+
+        // 리셋 대기 + 채널 기본값 복구가 끝난 뒤에 곡 시간 0이 오도록 시작 시각을 미룬다.
+        val leadNs = if (fresh) (settleMs + DEFAULTS_LEAD_MS) * 1_000_000L else 0L
+        val t0 = System.nanoTime() + leadNs - posUs * 1000L
         startNano = t0
         state = State.PLAYING
         val startIdx = lowerBound(s.timesUs, posUs)
         Thread({
             threadInit()
+            if (fresh) {
+                if (!parkUntil(my, System.nanoTime() + settleMs * 1_000_000L)) return@Thread
+                if (!applyChannelDefaults(my, fullReset)) return@Thread
+                if (posUs > 0L) {
+                    synchronized(lock) {
+                        if (session != my) return@Thread
+                        chaseLocked(s, posUs) // 정지 상태에서 시크한 경우: 리셋 뒤에 그 위치의 악기 상태를 복구
+                    }
+                }
+            }
             runLoop(s, my, t0, startIdx)
         }, "MidiFilePlayer").apply { isDaemon = true; start() }
     }
@@ -190,7 +274,7 @@ class MidiFilePlayer(
         }
         // 곡이 끝까지 재생됨
         val done = synchronized(lock) {
-            if (session != my) false else { state = State.STOPPED; pausedPosUs = 0L; true }
+            if (session != my) false else { state = State.STOPPED; pausedPosUs = 0L; resetPending = true; true }
         }
         if (done) {
             engineProvider()?.allNotesOff() // 끝나지 않은 노트/서스테인 정리

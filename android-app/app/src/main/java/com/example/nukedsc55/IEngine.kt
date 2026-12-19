@@ -66,6 +66,21 @@ interface IEngine {
     fun resetEngine(hard: Boolean)
 
     /**
+     * MIDI 파일 플레이어가 곡을 처음부터 시작하기 직전에 호출한다: 장치를 "곡 시작 전 상태"로 되돌린다.
+     * 이전 곡이 바꿔 둔 설정(프로그램/팬/센드/SysEx로 바꾼 파라미터)이 초기 설정을 보내지 않는 다음 곡에
+     * 새어 들어가는 것을 막기 위한 것이다. 라이브 입력(RTP-MIDI/USB)에서는 호출되지 않는다.
+     *
+     * 반환값 = 장치가 돌아올 때까지 플레이어가 기다려야 하는 시간(ms).
+     *   0 → 완전 리셋을 보내지 않았다(플레이어가 채널 기본값 복구만 수행).
+     *   >0 → 엔진 고유 방식의 완전 리셋을 보냈다(플레이어는 그 시간 뒤에 곡을 시작).
+     * 기본 구현은 GM System On이다(SoundFont처럼 GM 외 모드가 없는 엔진용).
+     */
+    fun resetForSong(): Long {
+        dispatchMidi(MidiResets.GM_SYSTEM_ON)
+        return MidiResets.SETTLE_MS
+    }
+
+    /**
      * true면 "유실 없는 입력원"(MIDI 파일 재생)으로 MIDI를 받는 중이라는 뜻.
      * RTP-MIDI(UDP)와 달리 Note Off/CC64가 유실되지 않으므로, 유실 대비용 노트 워치독(8초)/서스테인
      * 워치독(10초)과 "같은 음 재발음 시 강제 Note Off" 보정을 건너뛴다. 안 그러면 8초 넘게 지속되는
