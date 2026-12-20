@@ -349,6 +349,59 @@ LCD 하드웨어가 없는 엔진이나 1줄 문자 LCD는 별도 네이티브 �
   소유권은 옮기지 않았다. 매니페스트에 `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`(Android 14+),
   `POST_NOTIFICATIONS`(Android 13+)가 필요하다.
 
+### 다국어(i18n) 구조 (v1.93)
+- **리소스**: `res/values`(영어, 기본) · `values-ko` · `values-ja` · `values-zh-rCN`(간체) · `values-zh-rTW`(번체).
+  다섯 파일의 키와 `%1$s` 인자 개수는 같아야 한다. `values-ko`는 v1.92까지의 한글 원문과 글자 단위로 같게 유지한다.
+  브랜딩 문구 `branding`("전기가오리 / 네이버 도스박물관")만 `translatable="false"`로 기본 폴더에만 있다.
+  Android 13+ 앱별 언어 목록은 `res/xml/locales_config.xml`이고 매니페스트의 `android:localeConfig`가 가리킨다
+  (언어를 추가하면 여기에도 넣는다).
+- **키 이름 접두사**: `common_`(공통 버튼) · `main_`(메인 화면, 레이아웃 포함) · `mp_`(플레이어 패널) ·
+  `pl_`(플레이리스트) · `svc_`(알림) · `rom_help_`/`mu_help_`/`gm_help_`(ROM 안내) · `*_status_`(엔진 상태) ·
+  `usb_` · `rtp_` · `smf_` · `mode_`(재생 모드).
+- **문구를 가져오는 법**: Activity/Service는 `getString()`, `MidiPlayerPanel`/`PlaylistDialog`는 `activity.getString()`.
+  Context가 없는 클래스(엔진, `RtpMidiSession`, `UsbMidiManager`, `SmfParser`, `MidiPlaylist`)는 `Str.get(R.string.키, 인자…)`.
+  `ERayApp`(Application, 매니페스트 `android:name`)이 시작할 때 `Str.init()`으로 applicationContext를 넣어 둔다.
+  초기화 전에는 빈 문자열을 돌려준다.
+- **복수형**: 곡 수·줄 수·파일 수는 `<plurals>`(`n_tracks`, `n_lines`, `n_files`)로 만들어 문장에는 `%1$s`로 끼운다
+  (`MidiPlayerPanel`/`PlaylistDialog`의 `plural()` 도우미). 한국어·일본어·중국어는 `other` 하나, 영어는 `one`/`other`.
+- **작성 규칙**
+  - 코틀린 `$변수`/`${식}`은 `%1$s`, `%2$s`…로 바꾼다(숫자도 `%s`를 쓴다 — 자릿수 구분 등 로케일 변환을 피함).
+    `%` 문자가 필요하면 `%%`.
+  - 이모지와 `\n`은 그대로 둔다. 작은따옴표는 `\'`, 큰따옴표는 `\"`로 이스케이프한다.
+  - **공백**: AAPT2는 XML 문자열의 연속 공백을 하나로 합치고 앞뒤 공백을 지운다. 두 칸 공백이나 들여쓰기가 필요하면
+    `\u0020`으로 쓴다(예: `%1$s \u0020(…)`). 한국어 화면을 원문과 같게 유지하려고 이미 그렇게 해 두었다.
+  - 로그(`Log.*`)는 번역하지 않고 한글 그대로 둔다. 화면에 보이는 문자열만 리소스로 옮긴다.
+- **예외적인 연결**
+  - `PlayMode`는 순수 클래스라 라벨을 갖지 않는다. 버튼 문구는 `MidiPlayerPanel.modeLabel()`이 `mode_*`(FOLDER는
+    레이아웃과 공유하는 `main_player_mode_all`)로 매핑한다.
+  - `GearmulatorEngine.Model.label`은 모델명(고유명사)은 그대로, MT-32 두 기판 구분만 리소스(`gm_model_mt32_old/new`)에서 가져온다.
+- **번역 용어집** (같은 개념은 같은 말로 쓴다)
+
+| 한국어 | English | 日本語 | 中文 简体 | 中文 繁體 |
+|---|---|---|---|---|
+| 연결 / 연결 시작 | connect / Connect | 接続 / 接続開始 | 连接 / 开始连接 | 連線 / 開始連線 |
+| 정지 | Stop | 停止 | 停止 | 停止 |
+| 초기화(리셋) | Reset | リセット | 重置 | 重設 |
+| 플레이리스트 | Playlist | プレイリスト | 播放列表 | 播放清單 |
+| 목록 | list | リスト | 列表 | 清單 |
+| 곡 | track | 曲 | 曲目(개수는 首) | 曲目(개수는 首) |
+| 폴더 / 파일 | folder / file | フォルダ / ファイル | 文件夹 / 文件 | 資料夾 / 檔案 |
+| 기종 | model | モデル | 型号 | 型號 |
+| 권한 | permission | 権限 | 权限 | 權限 |
+| 저장 / 불러오기 | Save / Load | 保存 / 読み込み | 保存 / 加载 | 儲存 / 載入 |
+| 삭제 / 비우기 | Delete / Clear | 削除 / クリア | 删除 / 清空 | 刪除 / 清空 |
+| 덮어쓰기 | Overwrite | 上書き | 覆盖 | 覆寫 |
+| 확인 / 취소 / 닫기 | OK / Cancel / Close | OK / キャンセル / 閉じる | 确定 / 取消 / 关闭 | 確定 / 取消 / 關閉 |
+| 대기 중 / 준비됨 | Waiting / ready | 待機中 / 準備完了 | 等待中 / 已就绪 | 等待中 / 已就緒 |
+| 장치 | device | デバイス | 设备 | 裝置 |
+| 시리얼 | Serial | シリアル | 串口 | 序列埠 |
+| 소켓 | socket | ソケット | 套接字 | Socket |
+| 백그라운드 | background | バックグラウンド | 后台 | 背景 |
+
+- **번역을 고치거나 언어를 추가할 때 점검**: ① `values-ko`가 원문과 달라지지 않았는지(한국어 화면 기준) ② 모든 언어에
+  같은 키가 있는지(`MissingTranslation`) ③ `%n$s` 인자 개수가 같은지 ④ 간체/번체 글자가 섞이지 않았는지
+  ⑤ 연속·앞뒤 공백을 `\u0020`으로 썼는지. 번역은 원어민 검수 전이다.
+
 ### 벤더링 소스 갱신 시 주의 (v1.9)
 - 앱에 들어 있는 gearmulator 88lib는 업스트림 `6ef301a`(2026-09-26), S-MU2000 코어는
   `b26bfa5`(2026-10-03) 시점입니다. 우리가 직접 수정한 업스트림 파일은 88lib의

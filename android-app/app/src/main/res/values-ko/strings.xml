@@ -7,7 +7,7 @@
     <string name="common_close">닫기</string>
     <string name="common_save">저장</string>
     <string name="common_delete">삭제</string>
-    <string name="common_folder_count">%1$s  (%2$s)</string>
+    <string name="common_folder_count">%1$s \u0020(%2$s)</string>
 
     <!-- 메인 화면 / Main screen -->
     <string name="main_lcd_fullscreen">LCD 전체화면</string>
@@ -61,11 +61,11 @@
     <string name="mp_playlist_already">📋 플레이리스트가 이미 적용되어 있습니다</string>
     <string name="mp_sc55_initializing">⏳ SC-55 초기화 중… 잠시 후 다시 눌러주세요</string>
     <string name="mp_no_files">⚠️ 재생할 MIDI 파일이 없습니다 — 📂로 폴더를 선택하거나 📋에 곡을 담으세요</string>
-    <string name="mp_playlist_ready">📋 플레이리스트 %1$s 준비됨  (▶ 로 재생)</string>
+    <string name="mp_playlist_ready">📋 플레이리스트 %1$s 준비됨 \u0020(▶ 로 재생)</string>
     <string name="mp_playlist_empty">플레이리스트 비어 있음</string>
     <string name="mp_no_midi_title">MIDI 파일 없음 — %1$s</string>
-    <string name="mp_no_mid_status">⚠️ .mid 파일이 없습니다: %1$s  (📂로 다른 폴더 선택)</string>
-    <string name="mp_folder_ready">🎵 %1$s 준비됨 — %2$s  (▶ 로 재생)</string>
+    <string name="mp_no_mid_status">⚠️ .mid 파일이 없습니다: %1$s \u0020(📂로 다른 폴더 선택)</string>
+    <string name="mp_folder_ready">🎵 %1$s 준비됨 — %2$s \u0020(▶ 로 재생)</string>
     <string name="mp_play_folder">▶ 이 폴더 전체 재생</string>
     <string name="mp_folder_empty">이 폴더에는 하위 폴더나 MIDI 파일이 없습니다.</string>
 
@@ -112,6 +112,85 @@
     <string name="svc_channel_desc">연결 중에 백그라운드에서도 소리가 끊기지 않도록 앱을 유지합니다</string>
     <string name="svc_text_connected">연결 중</string>
     <string name="svc_text_label">%1$s 연결 중 · 백그라운드에서도 계속 재생합니다</string>
+
+    <!-- ROM 도움말 / ROM help text -->
+    <string name="rom_help_folder">📂 ROM 폴더: %1$s/</string>
+    <string name="rom_help_paths">📂 ROM 파일 경로:</string>
+    <string name="rom_help_copyright">※ ROM은 저작권 보호 대상입니다.</string>
+    <string name="rom_missing">❌ 없는 ROM: %1$s</string>
+    <string name="mu_help_program">1) 프로그램 ROM (4MB, 파일명 무관)</string>
+    <string name="mu_help_wave">2) 웨이브 ROM 4개 (총 32MB, 파일명이 정확히 일치해야 함)</string>
+    <string name="mu_help_sin">3) (선택) sin 테이블 64KB — 없어도 동작함</string>
+    <string name="mu_help_lcdrom">4) (선택) LCD 문자 ROM 4KB hd44780u_b04.bin — 없으면 내장 폰트로 LCD 표시</string>
+    <string name="gm_help_subfolder">\u0020\u0020\u0020(하위 폴더에 넣어도 된다 — 88lib가 내용으로 알아서 찾는다)</string>
+
+    <!-- 엔진 상태 메시지 / Engine status -->
+    <string name="mu_status_no_rom">❌ MU2000 ROM이 없습니다 — ROM 도움말을 확인하세요</string>
+    <string name="mu_status_init_failed">❌ MU2000 초기화 실패</string>
+    <string name="mu_status_booting">⏳ MU2000 부팅 중...</string>
+    <string name="mu_status_ready">✅ MU2000 준비됨 (%1$sms) — MIDI 대기 중</string>
+    <string name="munt_status_init">⏳ munt(MT-32) 초기화 중...</string>
+    <string name="munt_status_init_failed">❌ munt 초기화 실패</string>
+    <string name="munt_status_ready">✅ munt(MT-32) 준비됨 — MIDI 대기 중</string>
+    <string name="munt_status_new_song">🔄 새 곡 감지(GS Reset) → MT-32 리셋됨</string>
+    <string name="munt_status_reset_done">🔄 MT-32 리셋 완료 — 게임 음악을 재시작하세요</string>
+    <string name="munt_status_restoring">🔄 MT-32 상태 복구 중 (%1$s개 SysEx 재생)</string>
+    <string name="sc55_status_init_failed">❌ SC-55 초기화 실패</string>
+    <string name="sc55_status_initializing">⏳ SC-55 초기화 중...</string>
+    <string name="sc55_status_ready">✅ SC-55 준비됨 (%1$sms) — MIDI 대기 중</string>
+    <string name="sf_status_no_file">❌ 사운드폰트 파일 없음: %1$s</string>
+    <string name="sf_status_loading">⏳ 사운드폰트 로딩 중...</string>
+    <string name="sf_status_load_failed">❌ 사운드폰트 로드 실패</string>
+    <string name="sf_status_ready">✅ 사운드폰트 준비됨 (프리셋 %1$s개) — MIDI 대기 중</string>
+    <string name="gm_status_no_rom">❌ %1$s ROM이 없습니다 — ROM 도움말을 확인하세요</string>
+    <string name="gm_status_init_failed">❌ %1$s 초기화 실패</string>
+    <string name="gm_status_booting">⏳ %1$s 부팅 중...</string>
+    <string name="gm_status_ready">✅ %1$s 준비됨 (%2$sms) — MIDI 대기 중</string>
+
+    <!-- 88emu 기종 이름 / Model names -->
+    <string name="gm_model_mt32_old">MT-32 (구형 기판)</string>
+    <string name="gm_model_mt32_new">MT-32 (신형 기판)</string>
+
+    <!-- USB 시리얼 / USB serial -->
+    <string name="usb_perm_granted">USB 권한 허용됨 → 연결 중...</string>
+    <string name="usb_perm_denied">USB 권한 거부됨</string>
+    <string name="usb_no_device">USB 시리얼 장치 없음\n(CH340/FTDI/CP210x 어댑터 확인)</string>
+    <string name="usb_perm_requesting">USB 권한 요청 중... (다이얼로그 확인)</string>
+    <string name="usb_no_driver">드라이버 없음</string>
+    <string name="usb_open_failed">장치 열기 실패</string>
+    <string name="usb_error">USB 오류: %1$s</string>
+    <string name="usb_connected">✅ USB 연결됨: %1$s @ %2$sbps</string>
+    <string name="usb_disconnected">USB 연결 해제</string>
+
+    <!-- MIDI 파일 오류 / SMF errors -->
+    <string name="smf_too_big">파일이 너무 큼</string>
+    <string name="smf_too_big_kb">파일이 너무 큼 (%1$sKB)</string>
+    <string name="smf_not_midi">MIDI 파일이 아님 (MThd 헤더 없음)</string>
+    <string name="smf_no_events">재생할 MIDI 이벤트가 없음</string>
+
+    <!-- 재생 모드 / Play modes (FOLDER = main_player_mode_all) -->
+    <string name="mode_single">➡ 1곡</string>
+    <string name="mode_loop_folder">🔁 목록 반복</string>
+    <string name="mode_loop_one">🔂 1곡 반복</string>
+
+    <!-- RTP-MIDI 세션 / RTP-MIDI session -->
+    <string name="rtp_attempt">─── 연결 시도 #%1$s ───</string>
+    <string name="rtp_sockets">소켓 생성: ctrl=%1$s data=%2$s</string>
+    <string name="rtp_label_control">제어</string>
+    <string name="rtp_label_data">데이터</string>
+    <string name="rtp_ck0_burst">⚡ CK0 버스트 %1$s/6 (bg)</string>
+    <string name="rtp_loop_start">🎵 MIDI 수신 루프 시작</string>
+    <string name="rtp_by_wait">⚠️ BY 수신 — All Notes Off 전송 후 2초 대기</string>
+    <string name="rtp_ok_ignored">OK 재수신 (무시)</string>
+    <string name="rtp_first_rtp">📦 첫 MIDI RTP 수신!</string>
+    <string name="rtp_silent_30">무신호 30초 → All Notes Off</string>
+    <string name="rtp_silent_n">무신호 %1$s초 (rtp=%2$s)</string>
+    <string name="rtp_ck2_sent">⚡ CK2×3 전송 (Initiator)</string>
+    <string name="rtp_ck2_recv">CK2 수신 ✓</string>
+    <string name="rtp_timeout">⚠️ %1$s 타임아웃</string>
+    <string name="rtp_in_recv">ESP32→IN 수신[%1$s], OK 응답</string>
+    <string name="rtp_by_handshake">⚠️ BY 수신 (핸드셰이크 중)</string>
+    <string name="rtp_port_busy">포트%1$s 사용중→랜덤</string>
 
     <!-- 복수형 / Plurals -->
     <plurals name="n_tracks">

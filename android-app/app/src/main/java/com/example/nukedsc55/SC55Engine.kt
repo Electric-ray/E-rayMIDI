@@ -97,12 +97,12 @@ class SC55Engine(val ctx: Context) : IEngine {
     fun getRomHelpText(model: Model = Model.SC55_MK2): String {
         val files = getRomFileList(model)
         return buildString {
-            appendLine("📂 ROM 파일 경로:")
+            appendLine(Str.get(R.string.rom_help_paths))
             appendLine("$ROM_DIR/")
             appendLine()
             files.forEachIndexed { i, f -> appendLine("  ${i + 1}. $f") }
             appendLine()
-            appendLine("※ ROM은 저작권 보호 대상입니다.")
+            appendLine(Str.get(R.string.rom_help_copyright))
         }
     }
 
@@ -111,11 +111,11 @@ class SC55Engine(val ctx: Context) : IEngine {
         if (engineRunning) return true
         val missing = getRomFileList(model).filter { !File(ROM_DIR, it).exists() }
         if (missing.isNotEmpty()) {
-            onStatus?.invoke("❌ 없는 ROM: ${missing.joinToString(", ")}")
+            onStatus?.invoke(Str.get(R.string.rom_missing, missing.joinToString(", ")))
             return false
         }
         val ok = nativeInit(ROM_DIR, model.id)
-        if (!ok) { onStatus?.invoke("❌ SC-55 초기화 실패"); return false }
+        if (!ok) { onStatus?.invoke(Str.get(R.string.sc55_status_init_failed)); return false }
         nativeStart()
         engineRunning = true
         startWarmupMonitor()
@@ -125,7 +125,7 @@ class SC55Engine(val ctx: Context) : IEngine {
     }
 
     private fun startWarmupMonitor() {
-        onStatus?.invoke("⏳ SC-55 초기화 중...")
+        onStatus?.invoke(Str.get(R.string.sc55_status_initializing))
         Thread {
             val start = System.currentTimeMillis()
             while (!nativeIsWarmupDone()) {
@@ -133,7 +133,7 @@ class SC55Engine(val ctx: Context) : IEngine {
             }
             val elapsed = System.currentTimeMillis() - start
             Log.i(TAG, "초기화 완료: ${elapsed}ms")
-            onStatus?.invoke("✅ SC-55 준비됨 (${elapsed}ms) — MIDI 대기 중")
+            onStatus?.invoke(Str.get(R.string.sc55_status_ready, elapsed))
         }.also { it.isDaemon = true }.start()
     }
 

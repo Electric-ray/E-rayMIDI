@@ -50,10 +50,10 @@ class UsbMidiManager(
                 @Suppress("DEPRECATION") intent.getParcelableExtra(UsbManager.EXTRA_DEVICE)
             }
             if (intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
-                onStatus?.invoke("USB 권한 허용됨 → 연결 중...")
+                onStatus?.invoke(Str.get(R.string.usb_perm_granted))
                 device?.let { openDevice(it) }
             } else {
-                onStatus?.invoke("USB 권한 거부됨")
+                onStatus?.invoke(Str.get(R.string.usb_perm_denied))
             }
             runCatching { context.unregisterReceiver(this) }
         }
@@ -64,7 +64,7 @@ class UsbMidiManager(
         val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbMgr)
 
         if (drivers.isEmpty()) {
-            onStatus?.invoke("USB 시리얼 장치 없음\n(CH340/FTDI/CP210x 어댑터 확인)")
+            onStatus?.invoke(Str.get(R.string.usb_no_device))
             return false
         }
         val driver = drivers.first()
@@ -78,7 +78,7 @@ class UsbMidiManager(
             )
             context.registerReceiver(permReceiver, IntentFilter(ACTION_USB))
             usbMgr.requestPermission(device, pi)
-            onStatus?.invoke("USB 권한 요청 중... (다이얼로그 확인)")
+            onStatus?.invoke(Str.get(R.string.usb_perm_requesting))
             return false
         }
         return openDevice(device)
@@ -88,10 +88,10 @@ class UsbMidiManager(
         val usbMgr = context.getSystemService(Context.USB_SERVICE) as UsbManager
         val drivers = UsbSerialProber.getDefaultProber().findAllDrivers(usbMgr)
         val driver = drivers.firstOrNull { it.device == device } ?: run {
-            onStatus?.invoke("드라이버 없음"); return false
+            onStatus?.invoke(Str.get(R.string.usb_no_driver)); return false
         }
         val conn = usbMgr.openDevice(device) ?: run {
-            onStatus?.invoke("장치 열기 실패"); return false
+            onStatus?.invoke(Str.get(R.string.usb_open_failed)); return false
         }
         port = driver.ports.first().also { p ->
             p.open(conn)
@@ -113,12 +113,12 @@ class UsbMidiManager(
                     parser.feed(data)
                 }
                 override fun onRunError(e: Exception) {
-                    onStatus?.invoke("USB 오류: ${e.message}")
+                    onStatus?.invoke(Str.get(R.string.usb_error, e.message))
                     disconnect()
                 }
             }).also { executor.submit(it) }
 
-        onStatus?.invoke("✅ USB 연결됨: ${device.productName} @ ${BAUD}bps")
+        onStatus?.invoke(Str.get(R.string.usb_connected, device.productName, BAUD))
         return true
     }
 
@@ -127,6 +127,6 @@ class UsbMidiManager(
         try { port?.close() } catch (_: Exception) {}
         port = null
         runCatching { context.unregisterReceiver(permReceiver) }
-        onStatus?.invoke("USB 연결 해제")
+        onStatus?.invoke(Str.get(R.string.usb_disconnected))
     }
 }

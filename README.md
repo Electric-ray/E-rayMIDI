@@ -25,6 +25,12 @@ Sound Canvas·MT-32 계열 통합 LLE 엔진), [tarboh/S-MU2000](https://github.
 (YAMAHA MU2000 LLE 엔진) 코어를 함께 통합하면서 단일 엔진 포팅 프로젝트를 넘어선
 5-엔진 레트로 MIDI 모듈이 되었습니다.
 
+> **v1.93 패치 노트**: **다국어 지원**을 추가했습니다. 화면에 보이는 문구가 기기의 언어 설정에 따라
+> 한국어 / English / 日本語 / 中文(简体·繁體)로 바뀝니다. 한국어 화면은 v1.92와 같은 문구이고, 지원하지 않는
+> 언어의 기기는 영어로 표시됩니다. MODE, LINK, SC-55, SoundFont 같은 영문 고유명사는 번역하지 않습니다.
+> **번역은 원어민 검수 전**이라 어색한 표현이 있을 수 있습니다. 자세한 내용은
+> [아래 "v1.93에서 달라진 점"](#v193에서-달라진-점) 참고.
+>
 > **v1.92 패치 노트**: **MIDI 파일을 이어 재생할 때 이전 곡의 설정이 남던 문제**를 고쳤습니다(곡 시작
 > 시 장치 리셋). 연결 중에는 **포그라운드 서비스**로 앱을 유지해 백그라운드에서 재생이 끊기는 문제를
 > 줄였고, 88emu의 CPU 에뮬레이션 정확도 수정 3건(SC-55·SC-88·MT-32 계열)을 반영했습니다. 자세한 변경
@@ -676,6 +682,50 @@ S-MU2000 코어를 업스트림 `7d0fb8a`(9/28)에서 `b26bfa5`(10/3)로 올렸�
 
 ---
 
+## v1.93에서 달라진 점
+
+### 1. 다국어 지원 — 한국어 / English / 日本語 / 中文(简体·繁體)
+- 기기의 언어 설정(Android 13 이상은 앱별 언어 설정도)에 따라 화면 문구가 바뀝니다. 지원하는 언어는 아래
+  다섯 가지이고, 그 밖의 언어로 설정된 기기는 영어로 표시됩니다.
+
+| 언어 | 리소스 폴더 | 비고 |
+|---|---|---|
+| English | `res/values` | 기본(폴백) |
+| 한국어 | `res/values-ko` | v1.92까지의 한글 원문 그대로 (아래 "검증" 참고) |
+| 日本語 | `res/values-ja` | |
+| 中文 简体 | `res/values-zh-rCN` | |
+| 中文 繁體 | `res/values-zh-rTW` | 홍콩·마카오 기기가 번체 리소스로 연결되는지는 확인하지 못했습니다 |
+
+- **번역한 것**: 메인 화면, MIDI 파일 플레이어, 플레이리스트 화면, "연결 유지" 알림, 엔진 상태 메시지, ROM 안내
+  문구, USB 시리얼·RTP-MIDI 상태 줄, MIDI 파일 오류 문구 (문자열 167개 + 복수형 3개).
+- **번역하지 않은 것**: MODE, LINK, SC-55, SoundFont, MT-32, 88emu, S-MU2000, RTP-MIDI, USB MIDI, ROM, LCD,
+  MIDI 같은 영문 고유명사, 브랜딩 문구 "전기가오리 / 네이버 도스박물관"(한국어 고정), 개발용 로그(`Log.*`, 한글
+  그대로). 네이티브(C++) 쪽에는 `GearmulatorBridge.cpp`에 한글 한 줄("(알 수 없는 device id)")이 남아 있는데, 정상
+  사용에서는 나오지 않는 경로라 그대로 뒀습니다.
+- **Android 13+ 앱별 언어**: 시스템 설정 > 앱 > E-ray MIDI > 언어에서 기기 언어와 따로 고를 수 있습니다
+  (`res/xml/locales_config.xml`, 매니페스트의 `android:localeConfig`). Android 12 이하는 기기 언어만 따릅니다.
+- 곡 수가 들어가는 문구("5곡", "5 tracks")는 언어별 복수형 규칙에 맞게 `<plurals>`로 처리했습니다.
+
+### 2. 검증한 것과 확인하지 못한 것
+- **확인함**: `values-ko`를 XML 파서로 다시 읽어 기존 한글 원문과 글자 단위로 대조(167개 모두 일치), 다섯 언어의
+  문자열 키·`%1$s` 인자 개수 일치, 간체/번체 글자 혼입 휴리스틱 검사, 레이아웃의 `android:text` 13곳이 같은 값으로
+  연결되는지 대조, Kotlin 소스 컴파일(원본과 오류 목록 비교 — 새 오류 없음).
+- **확인하지 못함**: Android Studio의 전체 Gradle 빌드/lint(`MissingTranslation` 포함), 두 테스트 기기(LG 벨벳,
+  갤럭시 A52s)에서 각 언어 화면을 직접 본 것. 일본어·중국어·영어는 문장이 길어져 버튼 글자가 잘리거나 줄바꿈될 수
+  있고, 이는 실기에서 봐야 알 수 있습니다.
+- 이미 화면에 나와 있는 상태 줄("준비됨 …" 등)은 언어를 바꿔도 그대로이고, 다음에 갱신될 때부터 바뀐 언어로 나옵니다.
+- **번역은 원어민 검수 전입니다.** 어색한 표현은 이슈나 PR로 알려 주세요. 수정은 해당 `values-*/strings.xml`의 문장만
+  고치면 됩니다(용어는 BUILDING.md의 용어집 참고).
+
+### 3. 기타
+- 앱 타이틀이 **v1.93**으로 바뀌었습니다.
+- Context가 없는 클래스(엔진, RTP-MIDI 세션, USB 매니저 등)가 문구를 가져올 수 있도록 `ERayApp`(Application)과 작은
+  헬퍼 `Str`을 추가했습니다. 구조 설명은 BUILDING.md의 "다국어(i18n) 구조 (v1.93)" 참고.
+- 재생 모드 버튼 문구는 `PlayMode`가 아니라 `MidiPlayerPanel`에서 리소스로 연결합니다(`MidiPlaylist.kt`가 화면
+  API에 의존하지 않도록).
+
+---
+
 ## v1.92에서 달라진 점
 
 ### 1. MIDI 파일 곡을 바꿀 때 이전 곡의 설정이 남던 문제
@@ -987,7 +1037,16 @@ android-app/
     │   ├── MidiPlayerPanel.kt      # MIDI 파일 플레이어 UI + MediaSession(블루투스/유선 리모컨)
     │   ├── EngineRegistry.kt       # USB MIDI 주변장치/MIDI 파일 모드용 현재 활성 엔진 참조
     │   ├── UsbMidiDeviceService.kt # 안드로이드를 가상 MIDI 장치로 노출 (MidiDeviceService)
+    │   ├── ERayApp.kt              # Application — 시작할 때 Str 헬퍼를 초기화
+    │   ├── Str.kt                  # Context 없는 클래스(엔진/세션 등)가 다국어 문구(strings.xml)를 가져오는 헬퍼
     │   └── MainActivity.kt         # 가로형 레트로 GUI (엔진마다 LCD 하나, LcdFramePump로 갱신, LCD 전체화면 전환)
+    ├── res/
+    │   ├── values/strings.xml      # 기본(영어) 화면 문구 + 복수형. 브랜딩 문구만 translatable=false
+    │   ├── values-ko/strings.xml   # 한국어 (v1.92까지의 한글 원문 그대로)
+    │   ├── values-ja/strings.xml   # 日本語
+    │   ├── values-zh-rCN/strings.xml  # 中文 简体
+    │   ├── values-zh-rTW/strings.xml  # 中文 繁體
+    │   └── xml/locales_config.xml  # Android 13+ 앱별 언어 목록
     └── cpp/
         ├── SC55Bridge.cpp          # Nuked-SC55 JNI 브리지
         ├── MuntBridge.cpp          # munt(mt32emu) JNI 브리지

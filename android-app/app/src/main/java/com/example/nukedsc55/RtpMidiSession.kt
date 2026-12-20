@@ -183,14 +183,14 @@ class RtpMidiSession(
         var attempt = 0
         while (running) {
             attempt++
-            onStatus("─── 연결 시도 #$attempt ───")
+            onStatus(Str.get(R.string.rtp_attempt, attempt))
 
             // ★ 재연결 시마다 소켓 재생성 (이전 좀비 스레드가 쥐고 있던 소켓 버림)
             ctrlSock?.close()
             dataSock?.close()
             val ctrl = bindPort(BASE).also  { ctrlSock = it }
             val data = bindPort(BASE + 1).also { dataSock = it }
-            onStatus("소켓 생성: ctrl=${ctrl.localPort} data=${data.localPort}")
+            onStatus(Str.get(R.string.rtp_sockets, ctrl.localPort, data.localPort))
 
             // STEP 1: 제어 핸드셰이크
             // 진단용: ESP32가 이 ssrc를 참가자 식별키로 저장해둔다 (AppleMIDI.hpp ReceivedEndSession()이
@@ -199,7 +199,7 @@ class RtpMidiSession(
         Log.i(TAG, "IN 전송: ssrc=${ssrc.toString(16)} token=${token.toString(16)}")
         sendInvite(ctrl, BASE)
         onStatus("IN → ESP32:$BASE")
-            val ctrlOk = waitFor(ctrl, "제어", timeoutMs = 5000) { buf, len, addr, sock ->
+            val ctrlOk = waitFor(ctrl, Str.get(R.string.rtp_label_control), timeoutMs = 5000) { buf, len, addr, sock ->
                 parseSessionPkt(buf, len, addr, sock, "ctrl")
             }
             if (!ctrlOk) { Thread.sleep(500); continue }
@@ -207,7 +207,7 @@ class RtpMidiSession(
             // STEP 2: 데이터 핸드셰이크
             sendInvite(data, BASE + 1)
             onStatus("IN → ESP32:${BASE + 1}")
-            val dataOk = waitFor(data, "데이터", timeoutMs = 4000) { buf, len, addr, sock ->
+            val dataOk = waitFor(data, Str.get(R.string.rtp_label_data), timeoutMs = 4000) { buf, len, addr, sock ->
                 parseSessionPkt(buf, len, addr, sock, "data")
             }
             if (!dataOk) { Thread.sleep(500); continue }
@@ -222,7 +222,7 @@ class RtpMidiSession(
                 repeat(6) { i ->
                     if (!running) return@thread
                     sendCk0(data)
-                    onStatus("⚡ CK0 버스트 ${i+1}/6 (bg)")
+                    onStatus(Str.get(R.string.rtp_ck0_burst, i+1))
                     if (i < 5) Thread.sleep(1500)
                 }
                 Log.d(TAG, "CK0 burst 완료")
@@ -231,11 +231,11 @@ class RtpMidiSession(
             //   (mt32emu 리셋 → 게임 재전송 없음 → 기본 음색으로 재생됨)
 
             // STEP 4: MIDI 수신 루프
-            onStatus("🎵 MIDI 수신 루프 시작")
+            onStatus(Str.get(R.string.rtp_loop_start))
             val byReceived = midiLoop(ctrl, data)
 
             if (byReceived) {
-                onStatus("⚠️ BY 수신 — All Notes Off 전송 후 2초 대기")
+                onStatus(Str.get(R.string.rtp_by_wait))
                 // ★ MT-32 채널(ch1-8, ch10)에 All Notes Off + All Sound Off
                 // BY 후 노트가 끊기지 않고 울리면 MT-32 폴리 꽉 차서 새 MIDI 안 들어옴
                 for (ch in 0 until 16) {
@@ -320,11 +320,11 @@ class RtpMidiSession(
                             byReceived.set(true)
                             byWasIdle = (idleMs > 30_000L)
                         }
-                        CMD_OK -> onStatus("OK 재수신 (무시)")
+                        CMD_OK -> onStatus(Str.get(R.string.rtp_ok_ignored))
                         else   -> {}
                     }
                 } else if (len >= 12 && (buf[0].toInt() and 0xC0) == 0x80) {
-                    if (++rtpCount == 1L) onStatus("📦 첫 MIDI RTP 수신!")
+                    if (++rtpCount == 1L) onStatus(Str.get(R.string.rtp_first_rtp))
                     lastMidiRxMs = System.currentTimeMillis()
                     parseRtpMidi(buf, len)
                 }
@@ -349,11 +349,11 @@ class RtpMidiSession(
                 // 10초: 메뉴·로딩 중 오인식 위험 → 30초로 보수적으로 설정
                 // NoteOff UDP 손실로 음이 계속 지속되는 stuck note 방지
                 if (silentTimeouts >= 3) {
-                    onStatus("무신호 30초 → All Notes Off")
+                    onStatus(Str.get(R.string.rtp_silent_30))
                     onAllNotesOff?.invoke()
                     silentTimeouts = 0
                 } else {
-                    onStatus("무신호 ${silentTimeouts * 10}초 (rtp=$rtpCount)")
+                    onStatus(Str.get(R.string.rtp_silent_n, silentTimeouts * 10, rtpCount))
                 }
             } catch (e: Exception) {
                 if (running) Log.e(TAG, "midi: $e"); break
@@ -436,13 +436,13 @@ class RtpMidiSession(
                     runCatching { sock.send(DatagramPacket(pkt, 36, addr)) }
                     if (it < 2) Thread.sleep(5)
                 }
-                onStatus("⚡ CK2×3 전송 (Initiator)")
+                onStatus(Str.get(R.string.rtp_ck2_sent))
                 Log.d(TAG, "CK1→CK2×3 완료")
             }
             2 -> {
                 // CK2 수신 (교환 완료, Responder 역할)
                 Log.d(TAG, "CK2 수신 (교환 완료)")
-                onStatus("CK2 수신 ✓")
+                onStatus(Str.get(R.string.rtp_ck2_recv))
             }
             else -> Log.w(TAG, "handleCk: 알 수 없는 count=$count")
         }
@@ -465,7 +465,7 @@ class RtpMidiSession(
             } catch (_: SocketTimeoutException) {}
             catch (e: Exception) { Log.e(TAG, "$label: $e"); break }
         }
-        onStatus("⚠️ $label 타임아웃")
+        onStatus(Str.get(R.string.rtp_timeout, label))
         return false
     }
 
@@ -492,7 +492,7 @@ class RtpMidiSession(
                 // ESP32가 먼저 IN을 보내는 경우 (역방향 invite)
                 if (bb.remaining() < 8) return false
                 val ver = bb.getInt(); val tok = bb.getInt()
-                onStatus("ESP32→IN 수신[$src], OK 응답")
+                onStatus(Str.get(R.string.rtp_in_recv, src))
                 sendOk(sock, ver, tok, addr)
                 true
             }
@@ -501,7 +501,7 @@ class RtpMidiSession(
                 handleCk(buf, len, addr, sock)
                 false
             }
-            CMD_BY -> { onStatus("⚠️ BY 수신 (핸드셰이크 중)"); false }
+            CMD_BY -> { onStatus(Str.get(R.string.rtp_by_handshake)); false }
             else -> false
         }
     }
@@ -539,7 +539,7 @@ class RtpMidiSession(
 
     private fun bindPort(port: Int): DatagramSocket {
         val sock = try { DatagramSocket(port) }
-            catch (_: Exception) { onStatus("포트$port 사용중→랜덤"); DatagramSocket() }
+            catch (_: Exception) { onStatus(Str.get(R.string.rtp_port_busy, port)); DatagramSocket() }
         // FIX (패킷 손실): 기본 수신 버퍼가 작으면, 앱 스레드가 잠깜 다른 일(GC,
         // 다른 스레드에 밀림 등)을 하는 사이 들어온 UDP 패킷이 커널 단에서 조용히
         // 버려진다 (진짜 전파 손실이 아니라 로컬 버퍼 오버플로우). PC는 보통 훨씬

@@ -68,17 +68,17 @@ class SoundFontEngine(val ctx: Context) : IEngine {
     fun initEngine(sf2Path: String): Boolean {
         if (engineRunning) return true
         if (!File(sf2Path).exists()) {
-            onStatus?.invoke("❌ 사운드폰트 파일 없음: $sf2Path")
+            onStatus?.invoke(Str.get(R.string.sf_status_no_file, sf2Path))
             return false
         }
-        onStatus?.invoke("⏳ 사운드폰트 로딩 중...")
+        onStatus?.invoke(Str.get(R.string.sf_status_loading))
         val ok = nativeInit(sf2Path)
-        if (!ok) { onStatus?.invoke("❌ 사운드폰트 로드 실패"); return false }
+        if (!ok) { onStatus?.invoke(Str.get(R.string.sf_status_load_failed)); return false }
         nativeStart()
         engineRunning = true
         startSustainWatchdog()
         startNoteWatchdog()
-        onStatus?.invoke("✅ 사운드폰트 준비됨 (프리셋 ${nativeGetPresetCount()}개) — MIDI 대기 중")
+        onStatus?.invoke(Str.get(R.string.sf_status_ready, nativeGetPresetCount()))
         return true
     }
 

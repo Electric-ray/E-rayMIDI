@@ -7,7 +7,7 @@
     <string name="common_close">关闭</string>
     <string name="common_save">保存</string>
     <string name="common_delete">删除</string>
-    <string name="common_folder_count">%1$s  (%2$s)</string>
+    <string name="common_folder_count">%1$s \u0020(%2$s)</string>
 
     <!-- 메인 화면 / Main screen -->
     <string name="main_lcd_fullscreen">LCD 全屏</string>
@@ -61,11 +61,11 @@
     <string name="mp_playlist_already">📋 播放列表已应用</string>
     <string name="mp_sc55_initializing">⏳ SC-55 正在初始化… 请稍后再按</string>
     <string name="mp_no_files">⚠️ 没有可播放的 MIDI 文件 — 请用 📂 选择文件夹，或用 📋 添加曲目</string>
-    <string name="mp_playlist_ready">📋 播放列表已就绪：%1$s  (按 ▶ 播放)</string>
+    <string name="mp_playlist_ready">📋 播放列表已就绪：%1$s \u0020(按 ▶ 播放)</string>
     <string name="mp_playlist_empty">播放列表为空</string>
     <string name="mp_no_midi_title">没有 MIDI 文件 — %1$s</string>
-    <string name="mp_no_mid_status">⚠️ 没有 .mid 文件：%1$s  (用 📂 选择其他文件夹)</string>
-    <string name="mp_folder_ready">🎵 已就绪 %1$s — %2$s  (按 ▶ 播放)</string>
+    <string name="mp_no_mid_status">⚠️ 没有 .mid 文件：%1$s \u0020(用 📂 选择其他文件夹)</string>
+    <string name="mp_folder_ready">🎵 已就绪 %1$s — %2$s \u0020(按 ▶ 播放)</string>
     <string name="mp_play_folder">▶ 播放整个文件夹</string>
     <string name="mp_folder_empty">此文件夹中没有子文件夹或 MIDI 文件。</string>
 
@@ -112,6 +112,85 @@
     <string name="svc_channel_desc">连接期间保持应用运行，使后台播放不会中断</string>
     <string name="svc_text_connected">连接中</string>
     <string name="svc_text_label">%1$s 连接中 · 后台继续播放</string>
+
+    <!-- ROM 도움말 / ROM help text -->
+    <string name="rom_help_folder">📂 ROM 文件夹：%1$s/</string>
+    <string name="rom_help_paths">📂 ROM 文件路径：</string>
+    <string name="rom_help_copyright">※ ROM 受版权保护。</string>
+    <string name="rom_missing">❌ 缺少 ROM：%1$s</string>
+    <string name="mu_help_program">1) 程序 ROM（4MB，文件名不限）</string>
+    <string name="mu_help_wave">2) 4 个波形 ROM（共 32MB，文件名必须完全一致）</string>
+    <string name="mu_help_sin">3)（可选）sin 表 64KB — 没有也能运行</string>
+    <string name="mu_help_lcdrom">4)（可选）LCD 字符 ROM 4KB hd44780u_b04.bin — 没有则使用内置字体显示 LCD</string>
+    <string name="gm_help_subfolder">\u0020\u0020\u0020（放在子文件夹中也可以 — 88lib 会根据内容自动查找）</string>
+
+    <!-- 엔진 상태 메시지 / Engine status -->
+    <string name="mu_status_no_rom">❌ 未找到 MU2000 ROM — 请查看 ROM 帮助</string>
+    <string name="mu_status_init_failed">❌ MU2000 初始化失败</string>
+    <string name="mu_status_booting">⏳ MU2000 正在启动...</string>
+    <string name="mu_status_ready">✅ MU2000 已就绪 (%1$sms) — 等待 MIDI</string>
+    <string name="munt_status_init">⏳ munt(MT-32) 正在初始化...</string>
+    <string name="munt_status_init_failed">❌ munt 初始化失败</string>
+    <string name="munt_status_ready">✅ munt(MT-32) 已就绪 — 等待 MIDI</string>
+    <string name="munt_status_new_song">🔄 检测到新曲目（GS Reset）→ MT-32 已重置</string>
+    <string name="munt_status_reset_done">🔄 MT-32 重置完成 — 请重新开始游戏音乐</string>
+    <string name="munt_status_restoring">🔄 正在恢复 MT-32 状态（重放 SysEx：%1$s 条）</string>
+    <string name="sc55_status_init_failed">❌ SC-55 初始化失败</string>
+    <string name="sc55_status_initializing">⏳ SC-55 正在初始化...</string>
+    <string name="sc55_status_ready">✅ SC-55 已就绪 (%1$sms) — 等待 MIDI</string>
+    <string name="sf_status_no_file">❌ 未找到 SoundFont 文件：%1$s</string>
+    <string name="sf_status_loading">⏳ 正在加载 SoundFont...</string>
+    <string name="sf_status_load_failed">❌ SoundFont 加载失败</string>
+    <string name="sf_status_ready">✅ SoundFont 已就绪 (%1$s 个预设) — 等待 MIDI</string>
+    <string name="gm_status_no_rom">❌ 未找到 %1$s ROM — 请查看 ROM 帮助</string>
+    <string name="gm_status_init_failed">❌ %1$s 初始化失败</string>
+    <string name="gm_status_booting">⏳ %1$s 正在启动...</string>
+    <string name="gm_status_ready">✅ %1$s 已就绪 (%2$sms) — 等待 MIDI</string>
+
+    <!-- 88emu 기종 이름 / Model names -->
+    <string name="gm_model_mt32_old">MT-32 (旧版电路板)</string>
+    <string name="gm_model_mt32_new">MT-32 (新版电路板)</string>
+
+    <!-- USB 시리얼 / USB serial -->
+    <string name="usb_perm_granted">USB 权限已允许 → 正在连接...</string>
+    <string name="usb_perm_denied">USB 权限被拒绝</string>
+    <string name="usb_no_device">未找到 USB 串口设备\n(请检查 CH340/FTDI/CP210x 适配器)</string>
+    <string name="usb_perm_requesting">正在请求 USB 权限...（请查看对话框）</string>
+    <string name="usb_no_driver">没有驱动程序</string>
+    <string name="usb_open_failed">无法打开设备</string>
+    <string name="usb_error">USB 错误：%1$s</string>
+    <string name="usb_connected">✅ USB 已连接：%1$s @ %2$sbps</string>
+    <string name="usb_disconnected">USB 连接已断开</string>
+
+    <!-- MIDI 파일 오류 / SMF errors -->
+    <string name="smf_too_big">文件过大</string>
+    <string name="smf_too_big_kb">文件过大 (%1$sKB)</string>
+    <string name="smf_not_midi">不是 MIDI 文件（没有 MThd 头）</string>
+    <string name="smf_no_events">没有可播放的 MIDI 事件</string>
+
+    <!-- 재생 모드 / Play modes (FOLDER = main_player_mode_all) -->
+    <string name="mode_single">➡ 1 首</string>
+    <string name="mode_loop_folder">🔁 列表循环</string>
+    <string name="mode_loop_one">🔂 单曲循环</string>
+
+    <!-- RTP-MIDI 세션 / RTP-MIDI session -->
+    <string name="rtp_attempt">─── 连接尝试 #%1$s ───</string>
+    <string name="rtp_sockets">已创建套接字：ctrl=%1$s data=%2$s</string>
+    <string name="rtp_label_control">控制</string>
+    <string name="rtp_label_data">数据</string>
+    <string name="rtp_ck0_burst">⚡ CK0 突发 %1$s/6 (bg)</string>
+    <string name="rtp_loop_start">🎵 MIDI 接收循环已开始</string>
+    <string name="rtp_by_wait">⚠️ 收到 BY — 发送 All Notes Off 后等待 2 秒</string>
+    <string name="rtp_ok_ignored">再次收到 OK（已忽略）</string>
+    <string name="rtp_first_rtp">📦 已收到第一个 MIDI RTP 包！</string>
+    <string name="rtp_silent_30">30 秒无信号 → All Notes Off</string>
+    <string name="rtp_silent_n">%1$s 秒无信号 (rtp=%2$s)</string>
+    <string name="rtp_ck2_sent">⚡ 已发送 CK2×3 (Initiator)</string>
+    <string name="rtp_ck2_recv">已收到 CK2 ✓</string>
+    <string name="rtp_timeout">⚠️ %1$s超时</string>
+    <string name="rtp_in_recv">已收到 ESP32→IN [%1$s]，已回复 OK</string>
+    <string name="rtp_by_handshake">⚠️ 收到 BY（握手期间）</string>
+    <string name="rtp_port_busy">端口 %1$s 已被占用 → 使用随机端口</string>
 
     <!-- 복수형 / Plurals -->
     <plurals name="n_tracks">

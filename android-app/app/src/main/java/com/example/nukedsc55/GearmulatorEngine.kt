@@ -31,18 +31,22 @@ class GearmulatorEngine(val ctx: Context) : IEngine {
      * resolveDeviceId 테이블과 반드시 일치해야 함). label은 UI 표시용.
      * 계획서 §7의 24개 기종 중, 우선순위(§11 Phase 5~9)에 따라 순서를 정렬했다.
      */
-    enum class Model(val cliId: String, val label: String) {
+    enum class Model(val cliId: String, private val labelText: String, private val labelRes: Int = 0) {
         SC55("sc55", "SC-55"),
         SC55MK2("sc55mk2", "SC-55mk2"),
         SC88("sc88", "SC-88"),
         SC88PRO("sc88pro", "SC-88Pro"),
         SC8820("sc8820", "SC-8820"),
         SC8850("sc8850", "SC-8850"),
-        MT32_OLD("mt32old", "MT-32 (구형 기판)"),
-        MT32_NEW("mt32new", "MT-32 (신형 기판)"),
+        MT32_OLD("mt32old", "", R.string.gm_model_mt32_old),
+        MT32_NEW("mt32new", "", R.string.gm_model_mt32_new),
         CM32L("cm32l", "CM-32L"),
         CM32P("cm32p", "CM-32P"),
         CM64("cm64", "CM-64"),
+        ;
+
+        /** UI 표시용 이름. 모델명은 고유명사라 번역하지 않고, 설명이 붙은 MT-32 기판 구분만 리소스에서 가져온다. */
+        val label: String get() = if (labelRes != 0) Str.get(labelRes) else labelText
     }
 
     /** 현재 선택된 기종. initEngine()에서 확정되고 stop() 전까지 바뀌지 않는다
@@ -122,12 +126,12 @@ class GearmulatorEngine(val ctx: Context) : IEngine {
     fun getRomHelpText(model: Model = currentModel): String {
         ensureRomPathRegistered()
         return buildString {
-            appendLine("📂 ROM 폴더: $ROM_DIR/")
-            appendLine("   (하위 폴더에 넣어도 된다 — 88lib가 내용으로 알아서 찾는다)")
+            appendLine(Str.get(R.string.rom_help_folder, ROM_DIR))
+            appendLine(Str.get(R.string.gm_help_subfolder))
             appendLine()
             append(nativeDescribeRoms(model.cliId))
             appendLine()
-            appendLine("※ ROM은 저작권 보호 대상입니다.")
+            appendLine(Str.get(R.string.rom_help_copyright))
         }
     }
 
@@ -142,11 +146,11 @@ class GearmulatorEngine(val ctx: Context) : IEngine {
         if (engineRunning) return true
         ensureRomPathRegistered()
         if (!nativeIsDeviceAvailable(model.cliId)) {
-            onStatus?.invoke("❌ ${model.label} ROM이 없습니다 — ROM 도움말을 확인하세요")
+            onStatus?.invoke(Str.get(R.string.gm_status_no_rom, model.label))
             return false
         }
         val ok = nativeInit(ROM_DIR, model.cliId)
-        if (!ok) { onStatus?.invoke("❌ ${model.label} 초기화 실패"); return false }
+        if (!ok) { onStatus?.invoke(Str.get(R.string.gm_status_init_failed, model.label)); return false }
         currentModel = model
         nativeStart()
         engineRunning = true
@@ -158,7 +162,7 @@ class GearmulatorEngine(val ctx: Context) : IEngine {
     }
 
     private fun startBootMonitor() {
-        onStatus?.invoke("⏳ ${currentModel.label} 부팅 중...")
+        onStatus?.invoke(Str.get(R.string.gm_status_booting, currentModel.label))
         Thread {
             val start = System.currentTimeMillis()
             while (engineRunning && !nativeIsBootDone()) {
@@ -167,7 +171,7 @@ class GearmulatorEngine(val ctx: Context) : IEngine {
             if (!engineRunning) return@Thread
             val elapsed = System.currentTimeMillis() - start
             Log.i(TAG, "부팅 완료: ${elapsed}ms (device=${currentModel.label})")
-            onStatus?.invoke("✅ ${currentModel.label} 준비됨 (${elapsed}ms) — MIDI 대기 중")
+            onStatus?.invoke(Str.get(R.string.gm_status_ready, currentModel.label, elapsed))
         }.also { it.isDaemon = true }.start()
     }
 

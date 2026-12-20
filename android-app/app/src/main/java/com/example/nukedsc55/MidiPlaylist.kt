@@ -4,12 +4,12 @@ import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
-/** 곡이 끝났을 때 무엇을 할지 (UI의 모드 버튼이 순서대로 돌린다). */
-enum class PlayMode(val label: String) {
-    SINGLE("➡ 1곡"),            // 고른 곡 1곡만 재생하고 멈춤
-    FOLDER("⇒ 목록 전체"),       // 고른 곡부터 목록(폴더 또는 플레이리스트) 끝까지 순서대로 재생하고 멈춤
-    LOOP_FOLDER("🔁 목록 반복"), // 목록 전체를 계속 반복
-    LOOP_ONE("🔂 1곡 반복");     // 고른 곡만 계속 반복
+/** 곡이 끝났을 때 무엇을 할지 (UI의 모드 버튼이 순서대로 돌린다). 버튼 문구는 MidiPlayerPanel.modeLabel() 이 리소스(mode_*)에서 가져온다. */
+enum class PlayMode {
+    SINGLE,  // 고른 곡 1곡만 재생하고 멈춤
+    FOLDER,  // 고른 곡부터 목록(폴더 또는 플레이리스트) 끝까지 순서대로 재생하고 멈춤
+    LOOP_FOLDER,  // 목록 전체를 계속 반복
+    LOOP_ONE;  // 고른 곡만 계속 반복
 
     fun next(): PlayMode = values()[(ordinal + 1) % values().size]
 }
@@ -18,7 +18,7 @@ enum class PlayMode(val label: String) {
  * MidiPlaylist.kt — 재생 목록(폴더 안의 MIDI 파일들) + 이전/다음/모드 처리.
  *
  * MidiFilePlayer(한 곡 재생)를 감싸서, 파일 읽기/파싱은 별도 스레드에서 하고(UI 멈춤 방지),
- * 곡이 끝나면 PlayMode에 따라 다음 곡을 이어서 재생한다. 안드로이드 API를 쓰지 않는다.
+ * 곡이 끝나면 PlayMode에 따라 다음 곡을 이어서 재생한다. 안드로이드 API를 쓰지 않는다(화면 문구만 Str 헬퍼로 가져온다).
  */
 class MidiPlaylist(private val player: MidiFilePlayer) {
 
@@ -147,7 +147,7 @@ class MidiPlaylist(private val player: MidiFilePlayer) {
         loader.execute {
             if (req != requestId.get()) return@execute
             val seq = try {
-                if (file.length() > MAX_FILE_BYTES) throw SmfParseException("파일이 너무 큼")
+                if (file.length() > MAX_FILE_BYTES) throw SmfParseException(Str.get(R.string.smf_too_big))
                 SmfParser.parse(file.readBytes())
             } catch (e: Throwable) {
                 if (req == requestId.get()) onLoadFailed(i, file, e)

@@ -70,13 +70,13 @@ class MuntEngine(val ctx: Context) : IEngine {
         getRomFileList().filter { !File(ROM_DIR, it).exists() }
 
     fun getRomHelpText(): String = buildString {
-        appendLine("📂 ROM 파일 경로:")
+        appendLine(Str.get(R.string.rom_help_paths))
         appendLine("$ROM_DIR/")
         appendLine()
         appendLine("  1. $CTRL_ROM")
         appendLine("  2. $PCM_ROM")
         appendLine()
-        appendLine("※ ROM은 저작권 보호 대상입니다.")
+        appendLine(Str.get(R.string.rom_help_copyright))
     }
 
     // ── 엔진 초기화 ──────────────────────────────────────────────────────
@@ -84,20 +84,20 @@ class MuntEngine(val ctx: Context) : IEngine {
         if (engineRunning) return true
         val missing = getMissingRoms()
         if (missing.isNotEmpty()) {
-            onStatus?.invoke("❌ 없는 ROM: ${missing.joinToString(", ")}")
+            onStatus?.invoke(Str.get(R.string.rom_missing, missing.joinToString(", ")))
             return false
         }
         val ctrl = File(ROM_DIR, CTRL_ROM).readBytes()
         val pcm  = File(ROM_DIR, PCM_ROM).readBytes()
-        onStatus?.invoke("⏳ munt(MT-32) 초기화 중...")
+        onStatus?.invoke(Str.get(R.string.munt_status_init))
         val ok = nativeInit(ctrl, pcm)
-        if (!ok) { onStatus?.invoke("❌ munt 초기화 실패"); return false }
+        if (!ok) { onStatus?.invoke(Str.get(R.string.munt_status_init_failed)); return false }
         // MuntBridge.cpp의 nativeInit()은 ROM 로드+synth open+AAudio 시작까지
         // 한 번에 수행한다(원본 munt-android 구조 유지) — nativeStart()는
         // 다른 두 엔진과의 호출 순서 일관성을 위한 no-op 래퍼.
         nativeStart()
         engineRunning = true
-        onStatus?.invoke("✅ munt(MT-32) 준비됨 — MIDI 대기 중")
+        onStatus?.invoke(Str.get(R.string.munt_status_ready))
         return true
     }
 
@@ -213,7 +213,7 @@ class MuntEngine(val ctx: Context) : IEngine {
                 Log.i(TAG, "⚠️ GS Reset 감지 → 새 곡 시작으로 보고 MT-32 자체 리셋")
                 synchronized(mt32CacheLock) { mt32SysexCache.clear() }
                 nativeResetSynth()
-                onStatus?.invoke("🔄 새 곡 감지(GS Reset) → MT-32 리셋됨")
+                onStatus?.invoke(Str.get(R.string.munt_status_new_song))
             }
             if (bytes.size >= 4 && (bytes[3].toInt() and 0xFF) == 0x16) {
                 synchronized(mt32CacheLock) { mt32SysexCache.add(bytes.copyOf()) }
@@ -250,14 +250,14 @@ class MuntEngine(val ctx: Context) : IEngine {
     override fun resetEngine(hard: Boolean) {
         nativeResetSynth()
         if (hard) replaySysexCache()
-        onStatus?.invoke(if (hard) "🔄 MT-32 리셋 완료 — 게임 음악을 재시작하세요" else "🔇 All Notes/Sound Off")
+        onStatus?.invoke(if (hard) Str.get(R.string.munt_status_reset_done) else "🔇 All Notes/Sound Off")
     }
 
     private fun replaySysexCache() {
         val cache = synchronized(mt32CacheLock) { mt32SysexCache.toList() }
         if (cache.isEmpty()) return
         Log.i(TAG, "MT-32 SysEx 재생: ${cache.size}개")
-        onStatus?.invoke("🔄 MT-32 상태 복구 중 (${cache.size}개 SysEx 재생)")
+        onStatus?.invoke(Str.get(R.string.munt_status_restoring, cache.size))
         cache.forEach { nativeSendSysEx(it, it.size) }
     }
 

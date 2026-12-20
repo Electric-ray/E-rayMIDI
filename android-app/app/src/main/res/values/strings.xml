@@ -10,7 +10,7 @@
     <string name="common_close">Close</string>
     <string name="common_save">Save</string>
     <string name="common_delete">Delete</string>
-    <string name="common_folder_count">%1$s  (%2$s)</string>
+    <string name="common_folder_count">%1$s \u0020(%2$s)</string>
 
     <!-- 메인 화면 / Main screen -->
     <string name="main_lcd_fullscreen">LCD fullscreen</string>
@@ -64,11 +64,11 @@
     <string name="mp_playlist_already">📋 The playlist is already applied</string>
     <string name="mp_sc55_initializing">⏳ Initializing SC-55… please press again in a moment</string>
     <string name="mp_no_files">⚠️ No MIDI files to play — choose a folder with 📂 or add tracks with 📋</string>
-    <string name="mp_playlist_ready">📋 Playlist ready: %1$s  (press ▶ to play)</string>
+    <string name="mp_playlist_ready">📋 Playlist ready: %1$s \u0020(press ▶ to play)</string>
     <string name="mp_playlist_empty">Playlist is empty</string>
     <string name="mp_no_midi_title">No MIDI files — %1$s</string>
-    <string name="mp_no_mid_status">⚠️ No .mid files found: %1$s  (choose another folder with 📂)</string>
-    <string name="mp_folder_ready">🎵 %1$s ready — %2$s  (press ▶ to play)</string>
+    <string name="mp_no_mid_status">⚠️ No .mid files found: %1$s \u0020(choose another folder with 📂)</string>
+    <string name="mp_folder_ready">🎵 %1$s ready — %2$s \u0020(press ▶ to play)</string>
     <string name="mp_play_folder">▶ Play entire folder</string>
     <string name="mp_folder_empty">This folder has no subfolders or MIDI files.</string>
 
@@ -115,6 +115,85 @@
     <string name="svc_channel_desc">Keeps the app running so sound doesn\'t cut out while connected, even in the background</string>
     <string name="svc_text_connected">Connected</string>
     <string name="svc_text_label">%1$s connected · keeps playing in the background</string>
+
+    <!-- ROM 도움말 / ROM help text -->
+    <string name="rom_help_folder">📂 ROM folder: %1$s/</string>
+    <string name="rom_help_paths">📂 ROM file paths:</string>
+    <string name="rom_help_copyright">※ ROMs are copyrighted material.</string>
+    <string name="rom_missing">❌ Missing ROM: %1$s</string>
+    <string name="mu_help_program">1) Program ROM (4MB, any file name)</string>
+    <string name="mu_help_wave">2) 4 wave ROMs (32MB total, file names must match exactly)</string>
+    <string name="mu_help_sin">3) (Optional) sin table, 64KB — works without it</string>
+    <string name="mu_help_lcdrom">4) (Optional) LCD character ROM, 4KB, hd44780u_b04.bin — without it, the LCD uses a built-in font</string>
+    <string name="gm_help_subfolder">\u0020\u0020\u0020(Subfolders are fine — 88lib finds files by their contents)</string>
+
+    <!-- 엔진 상태 메시지 / Engine status -->
+    <string name="mu_status_no_rom">❌ MU2000 ROM not found — see the ROM help</string>
+    <string name="mu_status_init_failed">❌ MU2000 initialization failed</string>
+    <string name="mu_status_booting">⏳ MU2000 booting...</string>
+    <string name="mu_status_ready">✅ MU2000 ready (%1$sms) — waiting for MIDI</string>
+    <string name="munt_status_init">⏳ munt(MT-32) initializing...</string>
+    <string name="munt_status_init_failed">❌ munt initialization failed</string>
+    <string name="munt_status_ready">✅ munt(MT-32) ready — waiting for MIDI</string>
+    <string name="munt_status_new_song">🔄 New song detected (GS Reset) → MT-32 reset</string>
+    <string name="munt_status_reset_done">🔄 MT-32 reset complete — restart the game music</string>
+    <string name="munt_status_restoring">🔄 Restoring MT-32 state (SysEx replayed: %1$s)</string>
+    <string name="sc55_status_init_failed">❌ SC-55 initialization failed</string>
+    <string name="sc55_status_initializing">⏳ SC-55 initializing...</string>
+    <string name="sc55_status_ready">✅ SC-55 ready (%1$sms) — waiting for MIDI</string>
+    <string name="sf_status_no_file">❌ SoundFont file not found: %1$s</string>
+    <string name="sf_status_loading">⏳ Loading SoundFont...</string>
+    <string name="sf_status_load_failed">❌ Failed to load SoundFont</string>
+    <string name="sf_status_ready">✅ SoundFont ready (presets: %1$s) — waiting for MIDI</string>
+    <string name="gm_status_no_rom">❌ %1$s ROM not found — see the ROM help</string>
+    <string name="gm_status_init_failed">❌ %1$s initialization failed</string>
+    <string name="gm_status_booting">⏳ %1$s booting...</string>
+    <string name="gm_status_ready">✅ %1$s ready (%2$sms) — waiting for MIDI</string>
+
+    <!-- 88emu 기종 이름 / Model names -->
+    <string name="gm_model_mt32_old">MT-32 (old board)</string>
+    <string name="gm_model_mt32_new">MT-32 (new board)</string>
+
+    <!-- USB 시리얼 / USB serial -->
+    <string name="usb_perm_granted">USB permission granted → connecting...</string>
+    <string name="usb_perm_denied">USB permission denied</string>
+    <string name="usb_no_device">No USB serial device found\n(check the CH340/FTDI/CP210x adapter)</string>
+    <string name="usb_perm_requesting">Requesting USB permission... (check the dialog)</string>
+    <string name="usb_no_driver">No driver</string>
+    <string name="usb_open_failed">Failed to open device</string>
+    <string name="usb_error">USB error: %1$s</string>
+    <string name="usb_connected">✅ USB connected: %1$s @ %2$sbps</string>
+    <string name="usb_disconnected">USB disconnected</string>
+
+    <!-- MIDI 파일 오류 / SMF errors -->
+    <string name="smf_too_big">File too large</string>
+    <string name="smf_too_big_kb">File too large (%1$sKB)</string>
+    <string name="smf_not_midi">Not a MIDI file (no MThd header)</string>
+    <string name="smf_no_events">No MIDI events to play</string>
+
+    <!-- 재생 모드 / Play modes (FOLDER = main_player_mode_all) -->
+    <string name="mode_single">➡ 1 track</string>
+    <string name="mode_loop_folder">🔁 Repeat list</string>
+    <string name="mode_loop_one">🔂 Repeat 1 track</string>
+
+    <!-- RTP-MIDI 세션 / RTP-MIDI session -->
+    <string name="rtp_attempt">─── Connection attempt #%1$s ───</string>
+    <string name="rtp_sockets">Sockets created: ctrl=%1$s data=%2$s</string>
+    <string name="rtp_label_control">Control</string>
+    <string name="rtp_label_data">Data</string>
+    <string name="rtp_ck0_burst">⚡ CK0 burst %1$s/6 (bg)</string>
+    <string name="rtp_loop_start">🎵 MIDI receive loop started</string>
+    <string name="rtp_by_wait">⚠️ BY received — sending All Notes Off, then waiting 2 s</string>
+    <string name="rtp_ok_ignored">OK received again (ignored)</string>
+    <string name="rtp_first_rtp">📦 First MIDI RTP packet received!</string>
+    <string name="rtp_silent_30">No signal for 30 s → All Notes Off</string>
+    <string name="rtp_silent_n">No signal for %1$s s (rtp=%2$s)</string>
+    <string name="rtp_ck2_sent">⚡ CK2×3 sent (Initiator)</string>
+    <string name="rtp_ck2_recv">CK2 received ✓</string>
+    <string name="rtp_timeout">⚠️ %1$s timeout</string>
+    <string name="rtp_in_recv">ESP32→IN received [%1$s], replied OK</string>
+    <string name="rtp_by_handshake">⚠️ BY received (during handshake)</string>
+    <string name="rtp_port_busy">Port %1$s in use → using a random port</string>
 
     <!-- 복수형 / Plurals -->
     <plurals name="n_tracks">

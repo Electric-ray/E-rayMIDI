@@ -61,24 +61,24 @@ class MU2000Engine(val ctx: Context) : IEngine {
     @Volatile override var bypassWatchdogs = false
 
     fun getRomHelpText(): String = buildString {
-        appendLine("📂 ROM 폴더: $ROM_DIR/")
+        appendLine(Str.get(R.string.rom_help_folder, ROM_DIR))
         appendLine()
-        appendLine("1) 프로그램 ROM (4MB, 파일명 무관)")
+        appendLine(Str.get(R.string.mu_help_program))
         appendLine("   → $ROM_DIR/mu2000_flash.bin")
         appendLine()
-        appendLine("2) 웨이브 ROM 4개 (총 32MB, 파일명이 정확히 일치해야 함)")
+        appendLine(Str.get(R.string.mu_help_wave))
         appendLine("   → $ROM_DIR/dump/xv364a0.ic49")
         appendLine("   → $ROM_DIR/dump/xv365a0.ic50")
         appendLine("   → $ROM_DIR/dump/xw848a0.ic53")
         appendLine("   → $ROM_DIR/dump/xw849a0.ic54")
         appendLine()
-        appendLine("3) (선택) sin 테이블 64KB — 없어도 동작함")
+        appendLine(Str.get(R.string.mu_help_sin))
         appendLine("   → $ROM_DIR/standin/sin-table.bin")
         appendLine()
-        appendLine("4) (선택) LCD 문자 ROM 4KB hd44780u_b04.bin — 없으면 내장 폰트로 LCD 표시")
+        appendLine(Str.get(R.string.mu_help_lcdrom))
         appendLine("   → $ROM_DIR/hd44780u_b04.bin")
         appendLine()
-        appendLine("※ ROM은 저작권 보호 대상입니다.")
+        appendLine(Str.get(R.string.rom_help_copyright))
     }
 
     private fun romPaths(): Quad {
@@ -107,12 +107,12 @@ class MU2000Engine(val ctx: Context) : IEngine {
     fun initEngine(): Boolean {
         if (engineRunning) return true
         if (!isRomAvailable()) {
-            onStatus?.invoke("❌ MU2000 ROM이 없습니다 — ROM 도움말을 확인하세요")
+            onStatus?.invoke(Str.get(R.string.mu_status_no_rom))
             return false
         }
         val (program, waveDir, sintab, lcdFont) = romPaths()
         val ok = nativeInit(program, waveDir, sintab, lcdFont)
-        if (!ok) { onStatus?.invoke("❌ MU2000 초기화 실패"); return false }
+        if (!ok) { onStatus?.invoke(Str.get(R.string.mu_status_init_failed)); return false }
         nativeStart()
         engineRunning = true
         startBootMonitor()
@@ -122,7 +122,7 @@ class MU2000Engine(val ctx: Context) : IEngine {
     }
 
     private fun startBootMonitor() {
-        onStatus?.invoke("⏳ MU2000 부팅 중...")
+        onStatus?.invoke(Str.get(R.string.mu_status_booting))
         Thread {
             val start = System.currentTimeMillis()
             while (engineRunning && !nativeIsBootDone()) {
@@ -131,7 +131,7 @@ class MU2000Engine(val ctx: Context) : IEngine {
             if (!engineRunning) return@Thread
             val elapsed = System.currentTimeMillis() - start
             Log.i(TAG, "부팅 완료: ${elapsed}ms")
-            onStatus?.invoke("✅ MU2000 준비됨 (${elapsed}ms) — MIDI 대기 중")
+            onStatus?.invoke(Str.get(R.string.mu_status_ready, elapsed))
         }.also { it.isDaemon = true }.start()
     }
 

@@ -7,7 +7,7 @@
     <string name="common_close">閉じる</string>
     <string name="common_save">保存</string>
     <string name="common_delete">削除</string>
-    <string name="common_folder_count">%1$s  (%2$s)</string>
+    <string name="common_folder_count">%1$s \u0020(%2$s)</string>
 
     <!-- 메인 화면 / Main screen -->
     <string name="main_lcd_fullscreen">LCD全画面</string>
@@ -61,11 +61,11 @@
     <string name="mp_playlist_already">📋 プレイリストは既に適用されています</string>
     <string name="mp_sc55_initializing">⏳ SC-55を初期化中… しばらくしてからもう一度押してください</string>
     <string name="mp_no_files">⚠️ 再生するMIDIファイルがありません — 📂でフォルダを選ぶか、📋に曲を追加してください</string>
-    <string name="mp_playlist_ready">📋 プレイリスト %1$s 準備完了  (▶ で再生)</string>
+    <string name="mp_playlist_ready">📋 プレイリスト %1$s 準備完了 \u0020(▶ で再生)</string>
     <string name="mp_playlist_empty">プレイリストは空です</string>
     <string name="mp_no_midi_title">MIDIファイルがありません — %1$s</string>
-    <string name="mp_no_mid_status">⚠️ .midファイルがありません: %1$s  (📂で別のフォルダを選択)</string>
-    <string name="mp_folder_ready">🎵 %1$s 準備完了 — %2$s  (▶ で再生)</string>
+    <string name="mp_no_mid_status">⚠️ .midファイルがありません: %1$s \u0020(📂で別のフォルダを選択)</string>
+    <string name="mp_folder_ready">🎵 %1$s 準備完了 — %2$s \u0020(▶ で再生)</string>
     <string name="mp_play_folder">▶ このフォルダ全体を再生</string>
     <string name="mp_folder_empty">このフォルダにはサブフォルダやMIDIファイルがありません。</string>
 
@@ -112,6 +112,85 @@
     <string name="svc_channel_desc">接続中、バックグラウンドでも音が途切れないようアプリを維持します</string>
     <string name="svc_text_connected">接続中</string>
     <string name="svc_text_label">%1$s 接続中 · バックグラウンドでも再生を続けます</string>
+
+    <!-- ROM 도움말 / ROM help text -->
+    <string name="rom_help_folder">📂 ROMフォルダ: %1$s/</string>
+    <string name="rom_help_paths">📂 ROMファイルのパス:</string>
+    <string name="rom_help_copyright">※ ROMは著作権で保護されています。</string>
+    <string name="rom_missing">❌ 見つからないROM: %1$s</string>
+    <string name="mu_help_program">1) プログラムROM (4MB、ファイル名は問いません)</string>
+    <string name="mu_help_wave">2) ウェーブROM 4個 (合計32MB、ファイル名が完全に一致している必要があります)</string>
+    <string name="mu_help_sin">3) (任意) sinテーブル 64KB — なくても動作します</string>
+    <string name="mu_help_lcdrom">4) (任意) LCD文字ROM 4KB hd44780u_b04.bin — なければ内蔵フォントでLCDを表示します</string>
+    <string name="gm_help_subfolder">\u0020\u0020\u0020(サブフォルダに入れても構いません — 88libが内容から自動で見つけます)</string>
+
+    <!-- 엔진 상태 메시지 / Engine status -->
+    <string name="mu_status_no_rom">❌ MU2000 ROMが見つかりません — ROMヘルプを確認してください</string>
+    <string name="mu_status_init_failed">❌ MU2000の初期化に失敗しました</string>
+    <string name="mu_status_booting">⏳ MU2000を起動中...</string>
+    <string name="mu_status_ready">✅ MU2000 準備完了 (%1$sms) — MIDI待機中</string>
+    <string name="munt_status_init">⏳ munt(MT-32)を初期化中...</string>
+    <string name="munt_status_init_failed">❌ muntの初期化に失敗しました</string>
+    <string name="munt_status_ready">✅ munt(MT-32) 準備完了 — MIDI待機中</string>
+    <string name="munt_status_new_song">🔄 新しい曲を検出(GS Reset) → MT-32をリセットしました</string>
+    <string name="munt_status_reset_done">🔄 MT-32のリセットが完了しました — ゲーム音楽を再開してください</string>
+    <string name="munt_status_restoring">🔄 MT-32の状態を復元中 (SysEx %1$s件を再生)</string>
+    <string name="sc55_status_init_failed">❌ SC-55の初期化に失敗しました</string>
+    <string name="sc55_status_initializing">⏳ SC-55を初期化中...</string>
+    <string name="sc55_status_ready">✅ SC-55 準備完了 (%1$sms) — MIDI待機中</string>
+    <string name="sf_status_no_file">❌ SoundFontファイルが見つかりません: %1$s</string>
+    <string name="sf_status_loading">⏳ SoundFontを読み込み中...</string>
+    <string name="sf_status_load_failed">❌ SoundFontの読み込みに失敗しました</string>
+    <string name="sf_status_ready">✅ SoundFont 準備完了 (プリセット %1$s個) — MIDI待機中</string>
+    <string name="gm_status_no_rom">❌ %1$s ROMが見つかりません — ROMヘルプを確認してください</string>
+    <string name="gm_status_init_failed">❌ %1$sの初期化に失敗しました</string>
+    <string name="gm_status_booting">⏳ %1$sを起動中...</string>
+    <string name="gm_status_ready">✅ %1$s 準備完了 (%2$sms) — MIDI待機中</string>
+
+    <!-- 88emu 기종 이름 / Model names -->
+    <string name="gm_model_mt32_old">MT-32 (旧型基板)</string>
+    <string name="gm_model_mt32_new">MT-32 (新型基板)</string>
+
+    <!-- USB 시리얼 / USB serial -->
+    <string name="usb_perm_granted">USB権限が許可されました → 接続中...</string>
+    <string name="usb_perm_denied">USB権限が拒否されました</string>
+    <string name="usb_no_device">USBシリアルデバイスが見つかりません\n(CH340/FTDI/CP210xアダプターを確認してください)</string>
+    <string name="usb_perm_requesting">USB権限を要求中... (ダイアログを確認してください)</string>
+    <string name="usb_no_driver">ドライバーがありません</string>
+    <string name="usb_open_failed">デバイスを開けませんでした</string>
+    <string name="usb_error">USBエラー: %1$s</string>
+    <string name="usb_connected">✅ USB接続完了: %1$s @ %2$sbps</string>
+    <string name="usb_disconnected">USB接続を解除しました</string>
+
+    <!-- MIDI 파일 오류 / SMF errors -->
+    <string name="smf_too_big">ファイルが大きすぎます</string>
+    <string name="smf_too_big_kb">ファイルが大きすぎます (%1$sKB)</string>
+    <string name="smf_not_midi">MIDIファイルではありません (MThdヘッダーなし)</string>
+    <string name="smf_no_events">再生するMIDIイベントがありません</string>
+
+    <!-- 재생 모드 / Play modes (FOLDER = main_player_mode_all) -->
+    <string name="mode_single">➡ 1曲</string>
+    <string name="mode_loop_folder">🔁 リスト繰り返し</string>
+    <string name="mode_loop_one">🔂 1曲繰り返し</string>
+
+    <!-- RTP-MIDI 세션 / RTP-MIDI session -->
+    <string name="rtp_attempt">─── 接続試行 #%1$s ───</string>
+    <string name="rtp_sockets">ソケットを作成: ctrl=%1$s data=%2$s</string>
+    <string name="rtp_label_control">制御</string>
+    <string name="rtp_label_data">データ</string>
+    <string name="rtp_ck0_burst">⚡ CK0バースト %1$s/6 (bg)</string>
+    <string name="rtp_loop_start">🎵 MIDI受信ループを開始</string>
+    <string name="rtp_by_wait">⚠️ BYを受信 — All Notes Offを送信して2秒待機</string>
+    <string name="rtp_ok_ignored">OKを再受信 (無視)</string>
+    <string name="rtp_first_rtp">📦 最初のMIDI RTPを受信しました!</string>
+    <string name="rtp_silent_30">30秒間無信号 → All Notes Off</string>
+    <string name="rtp_silent_n">%1$s秒間無信号 (rtp=%2$s)</string>
+    <string name="rtp_ck2_sent">⚡ CK2×3を送信 (Initiator)</string>
+    <string name="rtp_ck2_recv">CK2を受信 ✓</string>
+    <string name="rtp_timeout">⚠️ %1$sがタイムアウトしました</string>
+    <string name="rtp_in_recv">ESP32→INを受信[%1$s]、OKを返信</string>
+    <string name="rtp_by_handshake">⚠️ BYを受信 (ハンドシェイク中)</string>
+    <string name="rtp_port_busy">ポート%1$sは使用中 → ランダムポートを使用</string>
 
     <!-- 복수형 / Plurals -->
     <plurals name="n_tracks">

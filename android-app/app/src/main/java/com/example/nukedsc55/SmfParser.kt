@@ -64,9 +64,9 @@ object SmfParser {
     }
 
     fun parse(data: ByteArray): MidiSequence {
-        if (data.size > MAX_FILE_BYTES) throw SmfParseException("파일이 너무 큼 (${data.size / 1024}KB)")
+        if (data.size > MAX_FILE_BYTES) throw SmfParseException(Str.get(R.string.smf_too_big_kb, data.size / 1024))
         val h = findHeader(data)
-        if (h < 0 || h + 14 > data.size) throw SmfParseException("MIDI 파일이 아님 (MThd 헤더 없음)")
+        if (h < 0 || h + 14 > data.size) throw SmfParseException(Str.get(R.string.smf_not_midi))
 
         val hdrLen = be32(data, h + 4)
         val division = be16(data, h + 12)
@@ -86,7 +86,7 @@ object SmfParser {
             }
             pos = bodyEnd
         }
-        if (all.none { it.data != null }) throw SmfParseException("재생할 MIDI 이벤트가 없음")
+        if (all.none { it.data != null }) throw SmfParseException(Str.get(R.string.smf_no_events))
 
         all.add(Raw(maxEndTick, null, 0, true))
         val sorted = all.sortedBy { it.tick } // 안정 정렬: 같은 tick이면 원래(트랙) 순서 유지

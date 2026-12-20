@@ -47,6 +47,16 @@ class MidiPlayerPanel(
     /** 곡 수 등 복수형 리소스(<plurals>)를 "N곡"/"N tracks" 문자열로 만든다. */
     private fun plural(id: Int, n: Int): String = activity.resources.getQuantityString(id, n, n)
 
+    /** 재생 모드 버튼 문구 (PlayMode 는 순수 클래스라 문구는 여기서 리소스로 매핑한다). */
+    private fun modeLabel(m: PlayMode): String = activity.getString(
+        when (m) {
+            PlayMode.SINGLE -> R.string.mode_single
+            PlayMode.FOLDER -> R.string.main_player_mode_all
+            PlayMode.LOOP_FOLDER -> R.string.mode_loop_folder
+            PlayMode.LOOP_ONE -> R.string.mode_loop_one
+        }
+    )
+
     companion object {
         private const val KEY_DIR = "midi_dir"
         private const val KEY_LAST = "midi_last_file"   // 마지막으로 재생한 곡(절대 경로) — 엔진 전환/앱 재시작 후 이어서
@@ -135,7 +145,7 @@ class MidiPlayerPanel(
         btnMode.setOnClickListener {
             val pl = playlist ?: return@setOnClickListener
             pl.mode = pl.mode.next()
-            btnMode.text = pl.mode.label
+            btnMode.text = modeLabel(pl.mode)
             prefs.edit().putInt(KEY_MODE, pl.mode.ordinal).apply()
         }
 
@@ -202,7 +212,7 @@ class MidiPlayerPanel(
         playlist = pl
 
         sbVolume.progress = p.volume
-        btnMode.text = pl.mode.label
+        btnMode.text = modeLabel(pl.mode)
         sbProgress.progress = 0
         tvTime.text = "00:00 / 00:00"
         currentTrackTitle = activity.getString(R.string.main_player_no_track)
@@ -528,7 +538,7 @@ class MidiPlayerPanel(
                 val pl = playlist
                 if (pl != null && (pl.mode == PlayMode.SINGLE || pl.mode == PlayMode.LOOP_ONE)) {
                     pl.mode = PlayMode.FOLDER
-                    btnMode.text = pl.mode.label
+                    btnMode.text = modeLabel(pl.mode)
                     prefs.edit().putInt(KEY_MODE, pl.mode.ordinal).apply()
                 }
                 loadFolder(dir, null, true)
